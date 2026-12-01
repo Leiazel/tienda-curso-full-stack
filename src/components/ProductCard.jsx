@@ -66,6 +66,16 @@ export default function ProductCard({ product, onQuickView, onAddToCart, extra =
         </button>
         <span className="product-meta-price">{formatPrice(product.price)}</span>
       </div>
+      <div className="product-mobile-actions">
+        <button
+          type="button"
+          className="product-mobile-add-btn"
+          disabled={isSoldOut}
+          onClick={() => onAddToCart(product)}
+        >
+          {isSoldOut ? 'AGOTADO' : '+ AGREGAR'}
+        </button>
+      </div>
     </article>
   )
 }

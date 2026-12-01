@@ -17,6 +17,7 @@ import AuthModal from './components/AuthModal.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
 import CheckoutModal from './components/CheckoutModal.jsx'
 import Footer from './components/Footer.jsx'
+import MobileBottomNav from './components/MobileBottomNav.jsx'
 import Navbar from './components/Navbar.jsx'
 import QuickViewModal from './components/QuickViewModal.jsx'
 import AboutPage from './pages/AboutPage.jsx'
@@ -348,6 +349,14 @@ export default function App({ page = 'home' }) {
         onNavigate={navigate}
       />
       <Footer onNavigate={navigate} />
+      <MobileBottomNav
+        activePage={currentPage}
+        cartCount={cartCount}
+        currentUser={currentUser}
+        onNavigate={navigate}
+        onOpenAuth={() => setAuthOpen(true)}
+        onOpenCart={() => setCartOpen(true)}
+      />
       <QuickViewModal
         product={quickViewProduct}
         onClose={() => setQuickViewProduct(null)}

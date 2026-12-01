@@ -70,4 +70,20 @@ describe('MySQL schema and seed files', () => {
     assert.match(rawSql, /L&D BOXY HEAVYWEIGHT HOODIE/);
     assert.match(rawSql, /L&D LOW-TOP SNEAKER/);
   });
+
+  it('catalog and seed reference only local product images (zero Unsplash URLs)', async () => {
+    const seedSql = await fs.readFile(path.join(ROOT_DIR, 'database', 'seed.sql'), 'utf8');
+    const productsJs = await fs.readFile(path.join(ROOT_DIR, 'src', 'data', 'products.js'), 'utf8');
+
+    assert.doesNotMatch(seedSql, /images\.unsplash\.com/i);
+    assert.doesNotMatch(productsJs, /images\.unsplash\.com/i);
+
+    const imageRefs = Array.from(new Set(seedSql.match(/\/images\/products\/[a-zA-Z0-9._-]+/g) || []));
+    assert.ok(imageRefs.length >= 14, `Expected at least 14 local product images, found ${imageRefs.length}`);
+
+    for (const ref of imageRefs) {
+      const diskPath = path.join(ROOT_DIR, 'public', ref.replace(/^\//, ''));
+      await assert.doesNotReject(() => fs.access(diskPath), `Missing local image file: ${ref}`);
+    }
+  });
 });

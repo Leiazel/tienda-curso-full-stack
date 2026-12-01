@@ -3166,3 +3166,593 @@ body.urban-mode .skeleton-box {
 body.urban-mode .invalid-feedback {
   color: #fca5a5;
 }
+
+/* ========================================
+   ABOUT PAGE (NOSOTROS)
+   ======================================== */
+.about-page {
+  background: var(--bg-page);
+  color: var(--ink);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.about-hero-split {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(44px, 6vw, 84px) clamp(16px, 3vw, 36px);
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(28px, 5vw, 64px);
+  align-items: center;
+}
+
+.about-hero-title {
+  font-size: clamp(42px, 6vw, 76px);
+  margin: 8px 0 22px;
+}
+
+.about-manifesto-lead {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.55;
+  max-width: 54ch;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+
+.about-manifesto-body {
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 56ch;
+  color: var(--ink-muted);
+  margin-bottom: 28px;
+}
+
+.about-cta-btn {
+  border-radius: 0;
+  padding: 13px 26px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.about-hero-media {
+  position: relative;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+  background: #14151a;
+}
+
+.about-hero-media img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+}
+
+.about-media-stamp {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #0b0b0c;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.about-pillars-section,
+.about-process-section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 64px) clamp(16px, 3vw, 36px);
+}
+
+.about-section-head {
+  margin-bottom: 28px;
+}
+
+.about-section-head h2 {
+  font-size: clamp(26px, 3.6vw, 44px);
+  margin-bottom: 10px;
+}
+
+.about-section-sub {
+  color: var(--ink-muted);
+  font-size: 14px;
+  max-width: 56ch;
+  margin: 0;
+}
+
+.about-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.about-pillar-card {
+  border: 2px solid var(--ink);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--bg-page);
+}
+
+.about-pillar-code {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--pink-bright);
+}
+
+.about-pillar-card h3 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 18px;
+  line-height: 1.15;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.about-pillar-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.about-pillar-spec {
+  padding-top: 12px;
+  border-top: 1px solid rgba(17, 17, 17, 0.2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.about-process-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+.about-process-item {
+  padding: 26px 22px;
+  border-right: 1px solid rgba(17, 17, 17, 0.22);
+}
+
+.about-process-item:last-child {
+  border-right: none;
+}
+
+.about-process-num {
+  display: inline-block;
+  font-size: 36px;
+  color: var(--pink-bright);
+  margin-bottom: 10px;
+}
+
+.about-process-item h3 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 15px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.about-process-item p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* ========================================
+   LOOKBOOK PAGE (EDITORIAL GALLERY)
+   ======================================== */
+.lookbook-page {
+  background: var(--bg-page);
+  color: var(--ink);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.lookbook-page-header {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(44px, 6vw, 76px) clamp(16px, 3vw, 36px) 24px;
+}
+
+.lookbook-page-header h1 {
+  font-size: clamp(38px, 5.6vw, 72px);
+  margin: 8px 0 14px;
+}
+
+.lookbook-page-sub {
+  font-size: 14px;
+  color: var(--ink-muted);
+  max-width: 56ch;
+  margin-bottom: 24px;
+}
+
+.lookbook-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lookbook-filter-btn {
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  padding: 9px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lookbook-filter-btn:hover,
+.lookbook-filter-btn.active {
+  background: var(--ink);
+  color: var(--bg-page);
+}
+
+.lookbook-editorial-section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px clamp(16px, 3vw, 36px) clamp(44px, 6vw, 72px);
+}
+
+.lookbook-editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.lookbook-card {
+  border: 2px solid var(--ink);
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lookbook-card-feature {
+  grid-column: span 2;
+}
+
+.lookbook-card-media {
+  position: relative;
+  overflow: hidden;
+  background: #14151a;
+  aspect-ratio: 4 / 5;
+}
+
+.lookbook-card-feature .lookbook-card-media {
+  aspect-ratio: 16 / 10;
+}
+
+.lookbook-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.lookbook-card:hover .lookbook-card-media img {
+  transform: scale(1.03);
+}
+
+.lookbook-card-footer {
+  padding: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 2px solid var(--ink);
+  flex: 1;
+}
+
+.lookbook-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lookbook-card-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pink-bright);
+}
+
+.lookbook-card-info h2 {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 14px;
+  line-height: 1.2;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.lookbook-card-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.lookbook-quickview-btn {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg-page);
+  padding: 9px 14px;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.lookbook-quickview-btn:hover {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #111111;
+}
+
+/* ========================================
+   QUICK-VIEW GALLERY & SIZE GUIDE
+   ======================================== */
+.modal-product-media {
+  display: flex;
+  flex-direction: column;
+  background: #14151a;
+}
+
+.modal-gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(11, 11, 12, 0.78);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.modal-gallery-arrow:hover {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #111111;
+}
+
+.modal-gallery-arrow.prev {
+  left: 10px;
+}
+
+.modal-gallery-arrow.next {
+  right: 10px;
+}
+
+.modal-gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: #0d0e11;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.modal-gallery-thumb {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: #1c1e24;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.modal-gallery-thumb.active,
+.modal-gallery-thumb:hover {
+  opacity: 1;
+  border-color: var(--pink);
+}
+
+.modal-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.size-guide-toggle {
+  border: 1px solid rgba(17, 17, 17, 0.4);
+  background: transparent;
+  color: var(--ink);
+  padding: 2px 8px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.size-guide-toggle:hover,
+.size-guide-toggle.active {
+  background: var(--ink);
+  color: var(--bg-page);
+  border-color: var(--ink);
+}
+
+.size-guide-panel {
+  border: 1px solid rgba(17, 17, 17, 0.25);
+  background: rgba(17, 17, 17, 0.03);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.size-guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.size-guide-table th,
+.size-guide-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.12);
+}
+
+.size-guide-table th {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.size-guide-table tr:last-child td {
+  border-bottom: none;
+}
+
+.size-guide-note {
+  font-size: 11.5px;
+  line-height: 1.5;
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Urban Mode overrides for About, Lookbook, Size Guide */
+body.urban-mode .about-cta-btn.btn-dark {
+  background-color: #f3f3f1;
+  border-color: #f3f3f1;
+  color: #0d0e11;
+}
+
+body.urban-mode .about-cta-btn.btn-dark:hover {
+  background-color: var(--pink);
+  border-color: var(--pink);
+  color: #0d0e11;
+}
+
+body.urban-mode .about-pillar-card,
+body.urban-mode .lookbook-card {
+  background: #14151a;
+  border-color: rgba(243, 243, 241, 0.3);
+}
+
+body.urban-mode .about-pillar-spec,
+body.urban-mode .about-process-item,
+body.urban-mode .lookbook-card-footer {
+  border-color: rgba(243, 243, 241, 0.22);
+}
+
+body.urban-mode .about-process-strip {
+  border-color: rgba(243, 243, 241, 0.35);
+}
+
+body.urban-mode .size-guide-toggle {
+  border-color: rgba(243, 243, 241, 0.4);
+  color: #f3f3f1;
+}
+
+body.urban-mode .size-guide-toggle:hover,
+body.urban-mode .size-guide-toggle.active {
+  background: #f3f3f1;
+  color: #0d0e11;
+  border-color: #f3f3f1;
+}
+
+body.urban-mode .size-guide-panel {
+  border-color: rgba(243, 243, 241, 0.22);
+  background: #1c1e24;
+}
+
+body.urban-mode .size-guide-table th,
+body.urban-mode .size-guide-table td {
+  border-bottom-color: rgba(243, 243, 241, 0.12);
+}
+
+body.urban-mode .modal-add-button.btn-dark {
+  background-color: #f3f3f1;
+  border-color: #f3f3f1;
+  color: #0d0e11;
+}
+
+body.urban-mode .modal-add-button.btn-dark:hover {
+  background-color: var(--pink);
+  border-color: var(--pink);
+  color: #0d0e11;
+}
+
+@media (max-width: 992px) {
+  .about-hero-split {
+    grid-template-columns: 1fr;
+  }
+
+  .about-pillars-grid,
+  .about-process-strip,
+  .lookbook-editorial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lookbook-card-feature {
+    grid-column: span 2;
+  }
+
+  .about-process-item {
+    border-right: none;
+    border-bottom: 1px solid rgba(17, 17, 17, 0.2);
+  }
+}
+
+@media (max-width: 768px) {
+  .about-pillars-grid,
+  .about-process-strip,
+  .lookbook-editorial-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lookbook-card-feature {
+    grid-column: span 1;
+  }
+
+  .lookbook-card-feature .lookbook-card-media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .lookbook-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .lookbook-quickview-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

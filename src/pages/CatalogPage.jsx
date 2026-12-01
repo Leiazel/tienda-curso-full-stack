@@ -51,6 +51,7 @@ export default function CatalogPage({ products, isOffline = false, onAddToCart, 
   const [debouncedMaxPrice, setDebouncedMaxPrice] = useState('')
   const [inStockOnly, setInStockOnly] = useState(false)
   const [sortBy, setSortBy] = useState('featured')
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   const [catalogItems, setCatalogItems] = useState(products)
   const [totalCount, setTotalCount] = useState(products.length)
@@ -285,44 +286,47 @@ export default function CatalogPage({ products, isOffline = false, onAddToCart, 
               )}
             </div>
 
-            <div className="catalog-sort-wrap">
-              <label className="catalog-control-label" htmlFor="catalogSort">
-                ORDENAR
-              </label>
-              <select
-                id="catalogSort"
-                className="form-select catalog-sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+            <div className="catalog-mobile-toolbar">
+              <button
+                type="button"
+                className={`catalog-filters-toggle${mobileFiltersOpen ? ' open' : ''}`}
+                aria-expanded={mobileFiltersOpen}
+                aria-controls="catalogAdvancedFilters"
+                onClick={() => setMobileFiltersOpen((open) => !open)}
               >
-                {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+                <span>{mobileFiltersOpen ? 'OCULTAR FILTROS' : 'FILTROS'}</span>
+                {activeChips.length > 0 && (
+                  <span className="catalog-filters-badge">{activeChips.length}</span>
+                )}
+              </button>
 
-          <div className="catalog-filter-block">
-            <span className="catalog-control-label">TIPO</span>
-            <div className="catalog-filters d-flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo de producto">
-              {PRODUCT_TYPES.map((type) => (
-                <button
-                  key={type.id}
-                  type="button"
-                  className={`catalog-filter-btn${activeType === type.id ? ' active' : ''}`}
-                  onClick={() => handleTypeChange(type.id)}
+              <div className="catalog-sort-wrap">
+                <label className="catalog-control-label" htmlFor="catalogSort">
+                  ORDENAR
+                </label>
+                <select
+                  id="catalogSort"
+                  className="form-select catalog-sort-select"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
                 >
-                  {type.label}
-                </button>
-              ))}
+                  {SORT_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
-          <div className="catalog-filter-block">
+          <div className="catalog-filter-block catalog-categories-block">
             <span className="catalog-control-label">CATEGORÍA</span>
-            <div className="catalog-filters d-flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoría">
+            <div
+              className="catalog-filters catalog-categories-rail"
+              role="group"
+              aria-label="Filtrar por categoría"
+            >
               {visibleCategories.map((cat) => (
                 <button
                   key={cat.id}
@@ -336,84 +340,113 @@ export default function CatalogPage({ products, isOffline = false, onAddToCart, 
             </div>
           </div>
 
-          <div className="catalog-filter-grid">
+          <div
+            id="catalogAdvancedFilters"
+            className={`catalog-advanced-filters${mobileFiltersOpen ? ' open' : ''}`}
+          >
             <div className="catalog-filter-block">
-              <span className="catalog-control-label">TALLE</span>
-              <div className="catalog-size-pills" role="group" aria-label="Filtrar por talle">
-                {availableSizes.map((size) => (
+              <span className="catalog-control-label">TIPO</span>
+              <div className="catalog-filters d-flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo de producto">
+                {PRODUCT_TYPES.map((type) => (
                   <button
-                    key={size}
+                    key={type.id}
                     type="button"
-                    className={`catalog-size-btn${activeSize === size ? ' active' : ''}`}
-                    onClick={() => setActiveSize((curr) => (curr === size ? '' : size))}
+                    className={`catalog-filter-btn${activeType === type.id ? ' active' : ''}`}
+                    onClick={() => handleTypeChange(type.id)}
                   >
-                    {size}
+                    {type.label}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="catalog-filter-block">
-              <span className="catalog-control-label">PRECIO (ARS)</span>
-              <div className="catalog-price-controls">
-                <div className="catalog-price-inputs">
-                  <input
-                    type="number"
-                    min="0"
-                    step="1000"
-                    className="form-control catalog-price-input"
-                    placeholder="MÍN"
-                    value={minPriceInput}
-                    onChange={(e) => setMinPriceInput(e.target.value)}
-                    aria-label="Precio mínimo en ARS"
-                  />
-                  <span className="catalog-price-sep">–</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1000"
-                    className="form-control catalog-price-input"
-                    placeholder="MÁX"
-                    value={maxPriceInput}
-                    onChange={(e) => setMaxPriceInput(e.target.value)}
-                    aria-label="Precio máximo en ARS"
-                  />
+            <div className="catalog-filter-grid">
+              <div className="catalog-filter-block">
+                <span className="catalog-control-label">TALLE</span>
+                <div className="catalog-size-pills" role="group" aria-label="Filtrar por talle">
+                  {availableSizes.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      className={`catalog-size-btn${activeSize === size ? ' active' : ''}`}
+                      onClick={() => setActiveSize((curr) => (curr === size ? '' : size))}
+                    >
+                      {size}
+                    </button>
+                  ))}
                 </div>
-                <div className="catalog-price-presets">
-                  {PRICE_PRESETS.map((preset) => {
-                    const isActive = minPriceInput === preset.min && maxPriceInput === preset.max
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        className={`catalog-preset-btn${isActive ? ' active' : ''}`}
-                        onClick={() => handlePresetClick(preset)}
-                      >
-                        {preset.label}
-                      </button>
-                    )
-                  })}
+              </div>
+
+              <div className="catalog-filter-block">
+                <span className="catalog-control-label">PRECIO (ARS)</span>
+                <div className="catalog-price-controls">
+                  <div className="catalog-price-inputs">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1000"
+                      className="form-control catalog-price-input"
+                      placeholder="MÍN"
+                      value={minPriceInput}
+                      onChange={(e) => setMinPriceInput(e.target.value)}
+                      aria-label="Precio mínimo en ARS"
+                    />
+                    <span className="catalog-price-sep">–</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1000"
+                      className="form-control catalog-price-input"
+                      placeholder="MÁX"
+                      value={maxPriceInput}
+                      onChange={(e) => setMaxPriceInput(e.target.value)}
+                      aria-label="Precio máximo en ARS"
+                    />
+                  </div>
+                  <div className="catalog-price-presets">
+                    {PRICE_PRESETS.map((preset) => {
+                      const isActive = minPriceInput === preset.min && maxPriceInput === preset.max
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className={`catalog-preset-btn${isActive ? ' active' : ''}`}
+                          onClick={() => handlePresetClick(preset)}
+                        >
+                          {preset.label}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="catalog-bottom-bar">
-            <label className="catalog-stock-switch">
-              <input
-                type="checkbox"
-                checked={inStockOnly}
-                onChange={(e) => setInStockOnly(e.target.checked)}
-              />
-              <span className="catalog-switch-track" aria-hidden="true" />
-              <span>SOLO CON STOCK DISPONIBLE</span>
-            </label>
+            <div className="catalog-bottom-bar">
+              <label className="catalog-stock-switch">
+                <input
+                  type="checkbox"
+                  checked={inStockOnly}
+                  onChange={(e) => setInStockOnly(e.target.checked)}
+                />
+                <span className="catalog-switch-track" aria-hidden="true" />
+                <span>SOLO CON STOCK DISPONIBLE</span>
+              </label>
 
-            {activeChips.length > 0 && (
-              <button type="button" className="clear-filters-btn" onClick={clearAllFilters}>
-                LIMPIAR FILTROS ({activeChips.length})
-              </button>
-            )}
+              {activeChips.length > 0 && (
+                <button type="button" className="clear-filters-btn" onClick={clearAllFilters}>
+                  LIMPIAR FILTROS ({activeChips.length})
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="catalog-mobile-apply-btn"
+              onClick={() => setMobileFiltersOpen(false)}
+            >
+              VER {totalCount} {totalCount === 1 ? 'PRODUCTO' : 'PRODUCTOS'}
+            </button>
           </div>
 
           {activeChips.length > 0 && (
@@ -455,9 +488,9 @@ export default function CatalogPage({ products, isOffline = false, onAddToCart, 
         )}
 
         {loading ? (
-          <div className="row g-4 catalog-grid" aria-busy="true" aria-label="Cargando productos">
+          <div className="row g-3 g-md-4 catalog-grid" aria-busy="true" aria-label="Cargando productos">
             {Array.from({ length: 6 }, (_, index) => (
-              <div className="col-12 col-md-6 col-xl-4" key={`skeleton-${index}`}>
+              <div className="col-6 col-md-6 col-xl-4" key={`skeleton-${index}`}>
                 <div className="product-card product-card-skeleton" aria-hidden="true">
                   <div className="skeleton-box skeleton-badge" />
                   <div className="skeleton-box skeleton-media" />
@@ -485,9 +518,9 @@ export default function CatalogPage({ products, isOffline = false, onAddToCart, 
             )}
           </div>
         ) : (
-          <div className="row g-4 catalog-grid">
+          <div className="row g-3 g-md-4 catalog-grid">
             {catalogItems.map((product) => (
-              <div className="col-12 col-md-6 col-xl-4" key={product.slug || product.id}>
+              <div className="col-6 col-md-6 col-xl-4" key={product.slug || product.id}>
                 <ProductCard
                   product={product}
                   extra={product.extra}

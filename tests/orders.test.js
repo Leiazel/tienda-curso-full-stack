@@ -171,4 +171,54 @@ describe('Promo codes and transactional checkout orders API', () => {
     assert.ok(metrics.inventory.totalProducts >= 1);
     assert.ok(metrics.generatedAt);
   });
+
+  it('POST /api/orders/:orderNumber/claim asocia una orden de invitado al usuario autenticado', async () => {
+    const guestOrderRes = await fetch(`${baseUrl}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerName: 'Martín Invitado',
+        customerEmail: 'martin.guest@example.com',
+        shippingAddress: 'Av. Santa Fe 2100',
+        shippingCity: 'Buenos Aires',
+        paymentMethod: 'mercadopago',
+        items: [{ slug: 'ld-hoodie-01', size: 'M', quantity: 1 }],
+      }),
+    });
+    assert.equal(guestOrderRes.status, 201);
+    const guestOrder = await guestOrderRes.json();
+    assert.equal(guestOrder.userId, null);
+
+    const regRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        firstName: 'Martín',
+        lastName: 'Invitado',
+        email: 'martin.guest@example.com',
+        password: 'Password123!',
+      }),
+    });
+    assert.equal(regRes.status, 201);
+    const { user, token } = await regRes.json();
+
+    const claimRes = await fetch(`${baseUrl}/api/orders/${guestOrder.orderNumber}/claim`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ email: 'martin.guest@example.com' }),
+    });
+    assert.equal(claimRes.status, 200);
+    const claimed = await claimRes.json();
+    assert.equal(claimed.userId, user.id);
+
+    const myOrdersRes = await fetch(`${baseUrl}/api/orders/my-orders`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(myOrdersRes.status, 200);
+    const myOrders = await myOrdersRes.json();
+    assert.ok(myOrders.items.some((o) => o.orderNumber === guestOrder.orderNumber));
+  });
 });

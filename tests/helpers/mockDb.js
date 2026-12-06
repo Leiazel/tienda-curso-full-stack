@@ -911,6 +911,13 @@ export function createMockDb({ disconnected = false } = {}) {
       return [{ affectedRows: order ? 1 : 0 }, []];
     }
 
+    if (sql === 'UPDATE orders SET user_id = ? WHERE id = ? AND user_id IS NULL') {
+      const [userId, id] = params;
+      const order = state.orders.find((o) => o.id === id && (o.user_id === null || o.user_id === undefined));
+      if (order) order.user_id = userId;
+      return [{ affectedRows: order ? 1 : 0 }, []];
+    }
+
     // USERS & AUTH
     if (sql === 'SELECT id FROM users WHERE email = ? LIMIT 1') {
       const email = nextParam();

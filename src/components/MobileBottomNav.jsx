@@ -23,6 +23,20 @@ export default function MobileBottomNav({
 
       <button
         type="button"
+        className={`mobile-bottom-item${activePage === 'about' ? ' active' : ''}`}
+        aria-current={activePage === 'about' ? 'page' : undefined}
+        onClick={() => onNavigate?.('about')}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 10v6" />
+          <circle cx="12" cy="7.5" r="0.8" fill="currentColor" />
+        </svg>
+        <span>NOSOTROS</span>
+      </button>
+
+      <button
+        type="button"
         className={`mobile-bottom-item${activePage === 'catalog' ? ' active' : ''}`}
         aria-current={activePage === 'catalog' ? 'page' : undefined}
         onClick={() => onNavigate?.('catalog')}
@@ -33,21 +47,7 @@ export default function MobileBottomNav({
           <rect x="3" y="13.5" width="7.5" height="7.5" />
           <rect x="13.5" y="13.5" width="7.5" height="7.5" />
         </svg>
-        <span>TIENDA</span>
-      </button>
-
-      <button
-        type="button"
-        className={`mobile-bottom-item${activePage === 'lookbook' ? ' active' : ''}`}
-        aria-current={activePage === 'lookbook' ? 'page' : undefined}
-        onClick={() => onNavigate?.('lookbook')}
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="14" />
-          <circle cx="9" cy="10" r="1.5" />
-          <path d="M21 15l-5-4.5L9 19" />
-        </svg>
-        <span>LOOKS</span>
+        <span>CATÁLOGO</span>
       </button>
 
       <button

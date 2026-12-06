@@ -104,17 +104,6 @@ export default function Footer({ onNavigate }) {
             ARRIBA ↑
           </a>
           <a
-            href="#catalog"
-            onClick={(e) => {
-              if (onNavigate) {
-                e.preventDefault()
-                onNavigate('catalog')
-              }
-            }}
-          >
-            TIENDA
-          </a>
-          <a
             href="#about"
             onClick={(e) => {
               if (onNavigate) {
@@ -126,15 +115,15 @@ export default function Footer({ onNavigate }) {
             NOSOTROS
           </a>
           <a
-            href="#lookbook"
+            href="#catalog"
             onClick={(e) => {
               if (onNavigate) {
                 e.preventDefault()
-                onNavigate('lookbook')
+                onNavigate('catalog')
               }
             }}
           >
-            LOOKBOOKS
+            CATÁLOGO
           </a>
           <a
             href="#contact"

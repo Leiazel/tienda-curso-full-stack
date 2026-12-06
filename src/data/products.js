@@ -1,5 +1,5 @@
 import heroSneakers from '../../images/dich/hero-sneakers.png'
-import limitedModel from '../../images/dich/model-limited.jpg'
+import limitedModel from '../../images/dich/depaul-neon-limited.jpg'
 import skateOllie from '../../images/dich/skate-ollie.jpg'
 import topdownSneakers from '../../images/dich/sneakers-topdown.jpg'
 
@@ -298,7 +298,7 @@ export const products = [
 export const lookbookSlides = [
   {
     image: limitedModel,
-    line1: 'SOLO 1500 PIEZAS',
+    line1: 'SOLO 50 PRENDAS',
     line2: 'PARA ESTE DROP',
   },
   {

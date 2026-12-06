@@ -2,17 +2,15 @@ import { useEffect, useState } from 'react'
 import PromoBar from './PromoBar.jsx'
 
 const desktopLinks = [
-  { label: 'TIENDA', page: 'catalog' },
   { label: 'NOSOTROS', page: 'about' },
-  { label: 'LOOKBOOKS', page: 'lookbook' },
+  { label: 'CATÁLOGO', page: 'catalog' },
   { label: 'CONTACTO', page: 'contact' },
 ]
 
 const drawerLinks = [
   { label: 'INICIO', page: 'home', tag: 'DROP 04' },
-  { label: 'TIENDA', page: 'catalog', tag: 'CATÁLOGO' },
   { label: 'NOSOTROS', page: 'about', tag: 'MANIFIESTO' },
-  { label: 'LOOKBOOKS', page: 'lookbook', tag: 'EDITORIAL' },
+  { label: 'CATÁLOGO', page: 'catalog', tag: 'TIENDA' },
   { label: 'CONTACTO', page: 'contact', tag: 'SOPORTE' },
 ]
 

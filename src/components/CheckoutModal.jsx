@@ -215,13 +215,32 @@ export default function CheckoutModal({
                 </>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    className="btn btn-dark modal-add-button"
-                    onClick={onClose}
-                  >
-                    SEGUIR COMPRANDO
-                  </button>
+                  {onOpenAuth && (
+                    <div className="order-guest-claim-box">
+                      <span className="order-guest-claim-eyebrow">GUARDÁ ESTA COMPRA EN TU CUENTA</span>
+                      <p className="order-guest-claim-text">
+                        Iniciá sesión o creá tu cuenta ahora y asociamos automáticamente la orden{' '}
+                        <strong>#{confirmedOrder.orderNumber}</strong> a tu historial. Si preferís
+                        seguir como invitado, ya guardamos tu email.
+                      </p>
+                      <div className="order-guest-claim-actions">
+                        <button
+                          type="button"
+                          className="btn btn-dark modal-add-button"
+                          onClick={() => onOpenAuth(confirmedOrder, 'login')}
+                        >
+                          INICIAR SESIÓN Y ASOCIAR →
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline-dark modal-add-button"
+                          onClick={() => onOpenAuth(confirmedOrder, 'register')}
+                        >
+                          CREAR CUENTA Y ASOCIAR
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="btn btn-outline-dark modal-add-button"
@@ -235,15 +254,13 @@ export default function CheckoutModal({
                       ? '✓ CÓDIGO COPIADO'
                       : `COPIAR N° #${confirmedOrder.orderNumber}`}
                   </button>
-                  {onOpenAuth && (
-                    <button
-                      type="button"
-                      className="order-guest-auth-btn"
-                      onClick={onOpenAuth}
-                    >
-                      Iniciar sesión para asociar futuras compras
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="order-guest-auth-btn"
+                    onClick={onClose}
+                  >
+                    Continuar sin cuenta y seguir comprando
+                  </button>
                 </>
               )}
             </div>

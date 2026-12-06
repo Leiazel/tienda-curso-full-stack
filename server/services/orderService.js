@@ -641,3 +641,55 @@ export async function getSalesMetrics(db) {
     generatedAt: new Date().toISOString(),
   };
 }
+
+export async function claimGuestOrder(db, idOrNumber, authUser, expectedEmail = null) {
+  if (!authUser?.id) {
+    throw new AppError(401, 'AUTH_REQUIRED', 'Debés iniciar sesión para asociar la orden');
+  }
+
+  const rawIdentifier = String(idOrNumber || '').trim();
+  if (!rawIdentifier) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Número de orden inválido');
+  }
+
+  const isNumeric = /^\d+$/.test(rawIdentifier);
+  const [rows] = await db.execute(
+    `SELECT * FROM orders WHERE ${isNumeric ? 'id = ?' : 'order_number = ?'} LIMIT 1`,
+    [isNumeric ? Number(rawIdentifier) : rawIdentifier.toUpperCase()]
+  );
+
+  if (rows.length === 0) {
+    throw new AppError(404, 'ORDER_NOT_FOUND', `Orden "${rawIdentifier}" no encontrada`);
+  }
+
+  const order = rows[0];
+
+  if (order.user_id !== null && order.user_id !== undefined) {
+    if (Number(order.user_id) === Number(authUser.id)) {
+      return getOrderByIdentifier(db, order.id);
+    }
+    throw new AppError(409, 'ORDER_ALREADY_CLAIMED', 'Esta orden ya está asociada a otra cuenta');
+  }
+
+  const orderEmail = String(order.customer_email || '').trim().toLowerCase();
+  const userEmail = String(authUser.email || '').trim().toLowerCase();
+  const providedEmail =
+    typeof expectedEmail === 'string' && expectedEmail.trim()
+      ? expectedEmail.trim().toLowerCase()
+      : null;
+
+  if (orderEmail && orderEmail !== userEmail && (!providedEmail || orderEmail !== providedEmail)) {
+    throw new AppError(
+      403,
+      'ORDER_CLAIM_FORBIDDEN',
+      'El email de la orden no coincide con tu cuenta'
+    );
+  }
+
+  await db.execute('UPDATE orders SET user_id = ? WHERE id = ? AND user_id IS NULL', [
+    Number(authUser.id),
+    order.id,
+  ]);
+
+  return getOrderByIdentifier(db, order.id);
+}

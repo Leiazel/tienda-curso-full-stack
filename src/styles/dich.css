@@ -6305,3 +6305,71 @@ body.urban-mode .admin-quick-restock-btn:hover {
 body.urban-mode .admin-rank-bar-track {
   background: rgba(255, 255, 255, 0.1);
 }
+
+/* Guest order claim callout (CheckoutModal & AuthModal) */
+.order-guest-claim-box {
+  width: 100%;
+  border: 2px solid #0d0e11;
+  background: linear-gradient(135deg, rgba(255, 92, 168, 0.12), rgba(0, 149, 255, 0.1));
+  padding: 14px 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-guest-claim-eyebrow {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #e11d74;
+}
+
+.order-guest-claim-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #1f2937;
+}
+
+.order-guest-claim-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.auth-claim-banner {
+  border: 2px solid #0d0e11;
+  background: linear-gradient(135deg, rgba(255, 92, 168, 0.14), rgba(0, 149, 255, 0.12));
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.auth-claim-banner strong {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #e11d74;
+}
+
+body.urban-mode .order-guest-claim-box,
+body.urban-mode .auth-claim-banner {
+  border-color: rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, rgba(255, 92, 168, 0.18), rgba(56, 189, 248, 0.16));
+}
+
+body.urban-mode .order-guest-claim-text,
+body.urban-mode .auth-claim-banner span {
+  color: #e5e7eb;
+}
+
+body.urban-mode .order-guest-claim-eyebrow,
+body.urban-mode .auth-claim-banner strong {
+  color: #ff77b7;
+}

@@ -7,12 +7,14 @@ export default function AuthModal({
   isOpen,
   currentUser,
   googleClientId,
+  initialTab = 'login',
+  pendingClaimOrder = null,
   onClose,
   onAuthSuccess,
   onOpenAdmin,
   onLogout,
 }) {
-  const [tab, setTab] = useState('login')
+  const [tab, setTab] = useState(initialTab)
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -22,8 +24,15 @@ export default function AuthModal({
   const [showRegisterPassword, setShowRegisterPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [expandedOrderNumber, setExpandedOrderNumber] = useState(null)
+  const [ordersRefreshKey, setOrdersRefreshKey] = useState(0)
   const googleContainerRef = useRef(null)
   const submittingRef = useRef(false)
+
+  useEffect(() => {
+    if (isOpen && !currentUser) {
+      setTab(initialTab === 'register' ? 'register' : 'login')
+    }
+  }, [isOpen, initialTab, currentUser])
 
   useEffect(() => {
     if (!isOpen) {
@@ -43,7 +52,7 @@ export default function AuthModal({
         .catch(() => setOrders([]))
         .finally(() => setLoadingOrders(false))
     }
-  }, [isOpen, currentUser])
+  }, [isOpen, currentUser, ordersRefreshKey])
 
   function clearFieldError(name) {
     setFieldErrors((prev) => {
@@ -71,8 +80,17 @@ export default function AuthModal({
               method: 'POST',
               body: JSON.stringify({ credential: response.credential }),
             })
-            onAuthSuccess(result.user, result.token, `SESIÓN CON GOOGLE ACTIVA — HOLA ${(result.user.firstName || '').toUpperCase()}`)
-            onClose()
+            const authOutcome = await onAuthSuccess(
+              result.user,
+              result.token,
+              `SESIÓN CON GOOGLE ACTIVA — HOLA ${(result.user.firstName || '').toUpperCase()}`,
+            )
+            if (authOutcome?.claimedOrderNumber) {
+              setExpandedOrderNumber(authOutcome.claimedOrderNumber)
+              setOrdersRefreshKey((k) => k + 1)
+            } else {
+              onClose()
+            }
           } catch (err) {
             setError(err.message || 'No se pudo iniciar sesión con Google.')
           }
@@ -129,8 +147,17 @@ export default function AuthModal({
         body: JSON.stringify({ email, password }),
       })
       form?.reset()
-      onAuthSuccess(result.user, result.token, `BIENVENIDO, ${(result.user.firstName || 'MEMBER').toUpperCase()}`)
-      onClose()
+      const authOutcome = await onAuthSuccess(
+        result.user,
+        result.token,
+        `BIENVENIDO, ${(result.user.firstName || 'MEMBER').toUpperCase()}`,
+      )
+      if (authOutcome?.claimedOrderNumber) {
+        setExpandedOrderNumber(authOutcome.claimedOrderNumber)
+        setOrdersRefreshKey((k) => k + 1)
+      } else {
+        onClose()
+      }
     } catch (err) {
       const apiFieldErrors = extractFieldErrors(err)
       if (Object.keys(apiFieldErrors).length > 0) setFieldErrors(apiFieldErrors)
@@ -176,8 +203,17 @@ export default function AuthModal({
         body: JSON.stringify({ firstName, lastName, email, phone, password }),
       })
       form?.reset()
-      onAuthSuccess(result.user, result.token, `CUENTA CREADA — HOLA ${(result.user.firstName || '').toUpperCase()}`)
-      onClose()
+      const authOutcome = await onAuthSuccess(
+        result.user,
+        result.token,
+        `CUENTA CREADA — HOLA ${(result.user.firstName || '').toUpperCase()}`,
+      )
+      if (authOutcome?.claimedOrderNumber) {
+        setExpandedOrderNumber(authOutcome.claimedOrderNumber)
+        setOrdersRefreshKey((k) => k + 1)
+      } else {
+        onClose()
+      }
     } catch (err) {
       const apiFieldErrors = extractFieldErrors(err)
       if (Object.keys(apiFieldErrors).length > 0) setFieldErrors(apiFieldErrors)
@@ -310,6 +346,15 @@ export default function AuthModal({
             <span className="modal-eyebrow">L&amp;D™ MEMBER ACCESS // DROP 04</span>
             <h2 id="authModalTitle" className="modal-panel-title">TU CUENTA</h2>
 
+            {pendingClaimOrder?.orderNumber && (
+              <div className="auth-claim-banner" role="status">
+                <strong>ORDEN #{pendingClaimOrder.orderNumber} LISTA PARA ASOCIAR</strong>
+                <span>
+                  Ingresá o creá tu cuenta y la vinculamos automáticamente a tu historial de compras.
+                </span>
+              </div>
+            )}
+
             <div className="auth-tabs" role="tablist">
               <button
                 type="button"
@@ -352,6 +397,7 @@ export default function AuthModal({
                       type="email"
                       className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`}
                       required
+                      defaultValue={pendingClaimOrder?.customerEmail || ''}
                       placeholder="cliente@ldstore.com"
                       onChange={() => clearFieldError('email')}
                     />
@@ -399,6 +445,7 @@ export default function AuthModal({
                         className={`form-control${fieldErrors.firstName ? ' is-invalid' : ''}`}
                         required
                         minLength={2}
+                        defaultValue={(pendingClaimOrder?.customerName || '').split(' ')[0] || ''}
                         placeholder="Ludmila"
                         onChange={() => clearFieldError('firstName')}
                       />
@@ -413,6 +460,7 @@ export default function AuthModal({
                         className={`form-control${fieldErrors.lastName ? ' is-invalid' : ''}`}
                         required
                         minLength={2}
+                        defaultValue={(pendingClaimOrder?.customerName || '').split(' ').slice(1).join(' ') || ''}
                         placeholder="Ramírez"
                         onChange={() => clearFieldError('lastName')}
                       />
@@ -427,6 +475,7 @@ export default function AuthModal({
                       type="email"
                       className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`}
                       required
+                      defaultValue={pendingClaimOrder?.customerEmail || ''}
                       placeholder="tu@email.com"
                       onChange={() => clearFieldError('email')}
                     />

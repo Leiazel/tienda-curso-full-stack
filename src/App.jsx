@@ -25,13 +25,11 @@ import AdminPage from './pages/AdminPage.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import HomePage from './pages/HomePage.jsx'
-import LookbookPage from './pages/LookbookPage.jsx'
 
 const pages = {
   home: HomePage,
   catalog: CatalogPage,
   about: AboutPage,
-  lookbook: LookbookPage,
   contact: ContactPage,
   admin: AdminPage,
 }
@@ -42,7 +40,6 @@ export default function App({ page = 'home' }) {
     if (hash === 'catalog' || hash === 'catalogo' || hash === 'tienda') return 'catalog'
     if (hash === 'contact' || hash === 'contacto') return 'contact'
     if (hash === 'about' || hash === 'nosotros') return 'about'
-    if (hash === 'lookbook' || hash === 'lookbooks') return 'lookbook'
     if (hash === 'admin' || hash === 'panel') return 'admin'
     return page || 'home'
   })
@@ -52,6 +49,8 @@ export default function App({ page = 'home' }) {
   const [appliedPromo, setAppliedPromo] = useState(null)
   const [isCartOpen, setCartOpen] = useState(false)
   const [isAuthOpen, setAuthOpen] = useState(false)
+  const [authInitialTab, setAuthInitialTab] = useState('login')
+  const [pendingClaimOrder, setPendingClaimOrder] = useState(null)
   const [isCheckoutOpen, setCheckoutOpen] = useState(false)
   const [quickViewProduct, setQuickViewProduct] = useState(null)
   const [urbanMode, setUrbanMode] = useState(false)
@@ -151,9 +150,6 @@ export default function App({ page = 'home' }) {
         matched = true
       } else if (hash === 'about' || hash === 'nosotros') {
         setCurrentPage('about')
-        matched = true
-      } else if (hash === 'lookbook' || hash === 'lookbooks') {
-        setCurrentPage('lookbook')
         matched = true
       } else if (hash === 'admin' || hash === 'panel') {
         setCurrentPage('admin')
@@ -386,12 +382,38 @@ export default function App({ page = 'home' }) {
   }
 
   const handleAuthSuccess = useCallback(
-    (user, token, message) => {
+    async (user, token, message) => {
       setCurrentUser(user)
       setStoredToken(token)
+
+      if (pendingClaimOrder?.orderNumber) {
+        const orderToClaim = pendingClaimOrder
+        setPendingClaimOrder(null)
+        try {
+          await apiRequest(`/api/orders/${encodeURIComponent(orderToClaim.orderNumber)}/claim`, {
+            method: 'POST',
+            token,
+            body: JSON.stringify({ email: orderToClaim.customerEmail }),
+          })
+          showToast(`✓ ORDEN #${orderToClaim.orderNumber} ASOCIADA A TU CUENTA`, {
+            duration: 4200,
+          })
+          return { claimedOrderNumber: orderToClaim.orderNumber }
+        } catch (err) {
+          showToast(
+            err.message
+              ? `SESIÓN INICIADA (${err.message.toUpperCase()})`
+              : message || 'SESIÓN INICIADA',
+            { duration: 4200 },
+          )
+          return { claimedOrderNumber: null }
+        }
+      }
+
       if (message) showToast(message)
+      return { claimedOrderNumber: null }
     },
-    [showToast],
+    [pendingClaimOrder, showToast],
   )
 
   function handleLogout() {
@@ -473,7 +495,17 @@ export default function App({ page = 'home' }) {
           setCheckoutOpen(false)
           setCartOpen(true)
         }}
-        onOpenAuth={() => {
+        onOpenAuth={(orderOrTab, maybeTab) => {
+          if (orderOrTab && typeof orderOrTab === 'object' && orderOrTab.orderNumber) {
+            setPendingClaimOrder({
+              orderNumber: orderOrTab.orderNumber,
+              customerEmail: orderOrTab.customerEmail || '',
+              customerName: orderOrTab.customerName || '',
+            })
+            setAuthInitialTab(maybeTab === 'register' ? 'register' : 'login')
+          } else {
+            setAuthInitialTab('login')
+          }
           setCheckoutOpen(false)
           setAuthOpen(true)
         }}
@@ -486,7 +518,13 @@ export default function App({ page = 'home' }) {
         isOpen={isAuthOpen}
         currentUser={currentUser}
         googleClientId={googleClientId}
-        onClose={() => setAuthOpen(false)}
+        initialTab={authInitialTab}
+        pendingClaimOrder={pendingClaimOrder}
+        onClose={() => {
+          setAuthOpen(false)
+          setPendingClaimOrder(null)
+          setAuthInitialTab('login')
+        }}
         onAuthSuccess={handleAuthSuccess}
         onOpenAdmin={() => {
           setAuthOpen(false)

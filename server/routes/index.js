@@ -22,7 +22,7 @@ router.get('/', (_req, res) => {
       products:
         '/api/products (GET ?category=&type=&size=&search=&featured=, POST, PUT /:id, DELETE /:id, PATCH /:id/variants/:variantId/stock)',
       promoCodes: '/api/promo-codes (GET, POST /validate, POST)',
-      orders: '/api/orders (POST checkout, GET, GET /my-orders, GET /:idOrNumber, PATCH /:id/status)',
+      orders: '/api/orders (POST checkout, GET, GET /metrics, GET /my-orders, GET /:idOrNumber, PATCH /:id/status)',
       newsletter: '/api/newsletter (POST /subscribe, GET, DELETE /:email)',
       contacts: '/api/contacts (POST, GET, PATCH /:id/status)',
     },

@@ -888,6 +888,22 @@ export function createMockDb({ disconnected = false } = {}) {
       return [state.order_items.filter((i) => ids.has(i.order_id)), []];
     }
 
+    if (sql.startsWith('SELECT * FROM order_items')) {
+      return [[...state.order_items], []];
+    }
+
+    if (sql.startsWith('SELECT id, slug, name, category_id, price, is_active FROM products WHERE is_active = 1')) {
+      return [state.products.filter((p) => p.is_active), []];
+    }
+
+    if (sql.startsWith('SELECT id, product_id, sku, size, color, stock, is_active FROM product_variants WHERE is_active = 1')) {
+      return [state.product_variants.filter((v) => v.is_active), []];
+    }
+
+    if (sql.startsWith('SELECT id, slug, name FROM categories WHERE is_active = 1')) {
+      return [state.categories.filter((c) => c.is_active), []];
+    }
+
     if (sql === 'UPDATE orders SET status = ? WHERE id = ?') {
       const [status, id] = params;
       const order = state.orders.find((o) => o.id === id);

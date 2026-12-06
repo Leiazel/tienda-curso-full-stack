@@ -3,6 +3,13 @@ import { apiRequest, extractFieldErrors, formatPrice } from '../api/client.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+const PAYMENT_INSTRUCTIONS = {
+  mercadopago: 'Acreditación instantánea con dinero en cuenta o tarjetas vinculadas (compra simulada).',
+  card: 'Hasta 3 y 6 cuotas sin interés con tarjetas bancarias seleccionadas.',
+  transfer: '10% de prioridad en despacho · Alias simulado: LD.STREETWEAR.ARS.',
+  cash: 'Pago en efectivo al retirar en Showroom Palermo o Rapipago/PagoFácil.',
+}
+
 export default function CheckoutModal({
   isOpen,
   cart,
@@ -13,12 +20,16 @@ export default function CheckoutModal({
   currentUser,
   onClose,
   onOrderConfirmed,
+  onEditCart,
+  onOpenAuth,
   onViewOrders,
 }) {
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [confirmedOrder, setConfirmedOrder] = useState(null)
+  const [paymentMethod, setPaymentMethod] = useState('mercadopago')
+  const [copiedOrder, setCopiedOrder] = useState(false)
   const submittingRef = useRef(false)
 
   useEffect(() => {
@@ -26,6 +37,8 @@ export default function CheckoutModal({
       setConfirmedOrder(null)
       setError('')
       setFieldErrors({})
+      setPaymentMethod('mercadopago')
+      setCopiedOrder(false)
       submittingRef.current = false
     }
   }, [isOpen])
@@ -180,23 +193,59 @@ export default function CheckoutModal({
             </div>
 
             <div className="order-confirmed-actions">
-              <button
-                type="button"
-                className="btn btn-dark modal-add-button"
-                onClick={() => {
-                  if (onViewOrders) onViewOrders()
-                  else onClose()
-                }}
-              >
-                VER MIS ÓRDENES →
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline-dark modal-add-button"
-                onClick={onClose}
-              >
-                SEGUIR COMPRANDO
-              </button>
+              {currentUser ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-dark modal-add-button"
+                    onClick={() => {
+                      if (onViewOrders) onViewOrders()
+                      else onClose()
+                    }}
+                  >
+                    VER MIS ÓRDENES →
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-dark modal-add-button"
+                    onClick={onClose}
+                  >
+                    SEGUIR COMPRANDO
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-dark modal-add-button"
+                    onClick={onClose}
+                  >
+                    SEGUIR COMPRANDO
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-dark modal-add-button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(`#${confirmedOrder.orderNumber}`).catch(() => {})
+                      setCopiedOrder(true)
+                      window.setTimeout(() => setCopiedOrder(false), 2200)
+                    }}
+                  >
+                    {copiedOrder
+                      ? '✓ CÓDIGO COPIADO'
+                      : `COPIAR N° #${confirmedOrder.orderNumber}`}
+                  </button>
+                  {onOpenAuth && (
+                    <button
+                      type="button"
+                      className="order-guest-auth-btn"
+                      onClick={onOpenAuth}
+                    >
+                      Iniciar sesión para asociar futuras compras
+                    </button>
+                  )}
+                </>
+              )}
             </div>
           </div>
         ) : (
@@ -205,8 +254,39 @@ export default function CheckoutModal({
             <h2 id="checkoutModalTitle" className="modal-panel-title">COMPLETÁ TU PEDIDO</h2>
 
             <div className="checkout-summary-box">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <span className="order-confirmed-section-title mb-0">
+                  PRODUCTOS ({totalItems})
+                </span>
+                {onEditCart && (
+                  <button
+                    type="button"
+                    className="checkout-edit-cart-btn"
+                    onClick={onEditCart}
+                  >
+                    ← Editar carrito
+                  </button>
+                )}
+              </div>
+              <div className="checkout-items-preview">
+                {cart.map((item) => {
+                  const key = `${item.slug || item.id}-${item.size}-${item.color || ''}`
+                  return (
+                    <div className="checkout-preview-item" key={key}>
+                      <div>
+                        <strong>{item.title}</strong>
+                        <span>
+                          {item.size}
+                          {item.color ? ` · ${item.color}` : ''} × {item.qty}
+                        </span>
+                      </div>
+                      <strong>{formatPrice(item.price * item.qty)}</strong>
+                    </div>
+                  )
+                })}
+              </div>
               <div className="cart-total-line">
-                <span>PRODUCTOS ({totalItems})</span>
+                <span>SUBTOTAL</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
               {appliedPromo && discount > 0 && (
@@ -284,14 +364,20 @@ export default function CheckoutModal({
                     name="paymentMethod"
                     className={`form-select${fieldErrors.paymentMethod ? ' is-invalid' : ''}`}
                     required
-                    defaultValue="mercadopago"
-                    onChange={() => clearFieldError('paymentMethod')}
+                    value={paymentMethod}
+                    onChange={(event) => {
+                      setPaymentMethod(event.target.value)
+                      clearFieldError('paymentMethod')
+                    }}
                   >
                     <option value="mercadopago">Mercado Pago</option>
                     <option value="card">Tarjeta de crédito / débito</option>
                     <option value="transfer">Transferencia bancaria</option>
                     <option value="cash">Efectivo</option>
                   </select>
+                  <p className="payment-method-hint" role="note">
+                    {PAYMENT_INSTRUCTIONS[paymentMethod]}
+                  </p>
                   {fieldErrors.paymentMethod && (
                     <div className="invalid-feedback d-block">{fieldErrors.paymentMethod}</div>
                   )}

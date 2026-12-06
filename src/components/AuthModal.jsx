@@ -9,6 +9,7 @@ export default function AuthModal({
   googleClientId,
   onClose,
   onAuthSuccess,
+  onOpenAdmin,
   onLogout,
 }) {
   const [tab, setTab] = useState('login')
@@ -17,11 +18,21 @@ export default function AuthModal({
   const [submitting, setSubmitting] = useState(false)
   const [orders, setOrders] = useState([])
   const [loadingOrders, setLoadingOrders] = useState(false)
+  const [showLoginPassword, setShowLoginPassword] = useState(false)
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [expandedOrderNumber, setExpandedOrderNumber] = useState(null)
   const googleContainerRef = useRef(null)
   const submittingRef = useRef(false)
 
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen) {
+      setShowLoginPassword(false)
+      setShowRegisterPassword(false)
+      setShowConfirmPassword(false)
+      setExpandedOrderNumber(null)
+      return
+    }
     setError('')
     setFieldErrors({})
     submittingRef.current = false
@@ -94,7 +105,8 @@ export default function AuthModal({
     event.preventDefault()
     if (submittingRef.current || submitting) return
 
-    const formData = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const formData = new FormData(form)
     const email = String(formData.get('email') || '').trim()
     const password = String(formData.get('password') || '')
 
@@ -116,7 +128,7 @@ export default function AuthModal({
         method: 'POST',
         body: JSON.stringify({ email, password }),
       })
-      event.currentTarget.reset()
+      form?.reset()
       onAuthSuccess(result.user, result.token, `BIENVENIDO, ${(result.user.firstName || 'MEMBER').toUpperCase()}`)
       onClose()
     } catch (err) {
@@ -133,18 +145,21 @@ export default function AuthModal({
     event.preventDefault()
     if (submittingRef.current || submitting) return
 
-    const formData = new FormData(event.currentTarget)
+    const form = event.currentTarget
+    const formData = new FormData(form)
     const firstName = String(formData.get('firstName') || '').trim()
     const lastName = String(formData.get('lastName') || '').trim()
     const email = String(formData.get('email') || '').trim()
     const phone = String(formData.get('phone') || '').trim() || undefined
     const password = String(formData.get('password') || '')
+    const confirmPassword = String(formData.get('confirmPassword') || '')
 
     const errors = {}
     if (!firstName || firstName.length < 2) errors.firstName = 'Mínimo 2 caracteres.'
     if (!lastName || lastName.length < 2) errors.lastName = 'Mínimo 2 caracteres.'
     if (!email || !EMAIL_REGEX.test(email)) errors.email = 'Ingresá un email válido.'
     if (!password || password.length < 6) errors.password = 'Mínimo 6 caracteres.'
+    if (confirmPassword !== password) errors.confirmPassword = 'Las contraseñas no coinciden.'
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
       setError('Completá los campos obligatorios para crear tu cuenta.')
@@ -160,7 +175,7 @@ export default function AuthModal({
         method: 'POST',
         body: JSON.stringify({ firstName, lastName, email, phone, password }),
       })
-      event.currentTarget.reset()
+      form?.reset()
       onAuthSuccess(result.user, result.token, `CUENTA CREADA — HOLA ${(result.user.firstName || '').toUpperCase()}`)
       onClose()
     } catch (err) {
@@ -194,6 +209,16 @@ export default function AuthModal({
             </h2>
             <p className="modal-panel-sub">{currentUser.email}</p>
 
+            {currentUser.role === 'admin' && onOpenAdmin && (
+              <button
+                type="button"
+                className="btn btn-dark modal-add-button mb-3"
+                onClick={onOpenAdmin}
+              >
+                ABRIR PANEL DE ADMINISTRADOR →
+              </button>
+            )}
+
             <div className="orders-block">
               <h3 className="orders-title">MIS ÓRDENES</h3>
               <div className="orders-list">
@@ -202,18 +227,69 @@ export default function AuthModal({
                 ) : orders.length === 0 ? (
                   <p className="orders-empty">Todavía no realizaste compras con esta cuenta.</p>
                 ) : (
-                  orders.map((order) => (
-                    <div className="order-item-card" key={order.orderNumber}>
-                      <div className="order-item-top">
-                        <strong>#{order.orderNumber}</strong>
-                        <span className="order-item-price">{formatPrice(order.total)}</span>
+                  orders.map((order) => {
+                    const isExpanded = expandedOrderNumber === order.orderNumber
+                    return (
+                      <div className="order-item-card" key={order.orderNumber}>
+                        <div className="order-item-top">
+                          <strong>#{order.orderNumber}</strong>
+                          <span className="order-item-price">{formatPrice(order.total)}</span>
+                        </div>
+                        <div className="order-item-meta">
+                          <span>ESTADO: {String(order.status || 'confirmed').toUpperCase()}</span>
+                          <span className="d-inline-flex align-items-center gap-2">
+                            <span>{order.items?.length || 0} ÍTEM(S)</span>
+                            <button
+                              type="button"
+                              className="order-expand-btn"
+                              aria-expanded={isExpanded}
+                              onClick={() =>
+                                setExpandedOrderNumber((curr) =>
+                                  curr === order.orderNumber ? null : order.orderNumber,
+                                )
+                              }
+                            >
+                              {isExpanded ? 'OCULTAR' : 'VER DETALLE'}
+                            </button>
+                          </span>
+                        </div>
+                        {isExpanded && (
+                          <div className="order-detail-items">
+                            {(order.items || []).map((item, idx) => (
+                              <div
+                                className="order-detail-row"
+                                key={item.id || `${order.orderNumber}-${idx}`}
+                              >
+                                <div>
+                                  <strong>{item.productName}</strong>
+                                  <span>
+                                    {item.size}
+                                    {item.color ? ` · ${item.color}` : ''} × {item.quantity}
+                                  </span>
+                                </div>
+                                <strong>{formatPrice(item.lineTotal)}</strong>
+                              </div>
+                            ))}
+                            {order.discountAmount > 0 && (
+                              <div className="order-detail-meta-row">
+                                <span>DESCUENTO ({order.promoCode || 'PROMO'})</span>
+                                <span>-{formatPrice(order.discountAmount)}</span>
+                              </div>
+                            )}
+                            {order.shippingAddress && (
+                              <div className="order-detail-meta-row">
+                                <span>ENVÍO</span>
+                                <span>
+                                  {order.shippingAddress}
+                                  {order.shippingCity ? `, ${order.shippingCity}` : ''}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
-                      <div className="order-item-meta">
-                        <span>ESTADO: {String(order.status || 'confirmed').toUpperCase()}</span>
-                        <span>{order.items?.length || 0} ÍTEM(S)</span>
-                      </div>
-                    </div>
-                  ))
+                    )
+                  })
                 )}
               </div>
             </div>
@@ -283,16 +359,26 @@ export default function AuthModal({
                   </div>
                   <div>
                     <label className="form-label" htmlFor="loginPassword">CONTRASEÑA</label>
-                    <input
-                      id="loginPassword"
-                      name="password"
-                      type="password"
-                      className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`}
-                      required
-                      minLength={6}
-                      placeholder="••••••••"
-                      onChange={() => clearFieldError('password')}
-                    />
+                    <div className="password-field-wrap">
+                      <input
+                        id="loginPassword"
+                        name="password"
+                        type={showLoginPassword ? 'text' : 'password'}
+                        className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`}
+                        required
+                        minLength={6}
+                        placeholder="••••••••"
+                        onChange={() => clearFieldError('password')}
+                      />
+                      <button
+                        type="button"
+                        className="password-toggle-btn"
+                        aria-pressed={showLoginPassword}
+                        onClick={() => setShowLoginPassword((prev) => !prev)}
+                      >
+                        {showLoginPassword ? 'OCULTAR' : 'VER'}
+                      </button>
+                    </div>
                     {fieldErrors.password && <div className="invalid-feedback d-block">{fieldErrors.password}</div>}
                   </div>
                   <button type="submit" className="btn btn-dark modal-add-button" disabled={submitting}>
@@ -360,17 +446,53 @@ export default function AuthModal({
                   </div>
                   <div>
                     <label className="form-label" htmlFor="registerPassword">CONTRASEÑA (MÍN. 6) *</label>
-                    <input
-                      id="registerPassword"
-                      name="password"
-                      type="password"
-                      className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`}
-                      required
-                      minLength={6}
-                      placeholder="Mínimo 6 caracteres"
-                      onChange={() => clearFieldError('password')}
-                    />
+                    <div className="password-field-wrap">
+                      <input
+                        id="registerPassword"
+                        name="password"
+                        type={showRegisterPassword ? 'text' : 'password'}
+                        className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`}
+                        required
+                        minLength={6}
+                        placeholder="Mínimo 6 caracteres"
+                        onChange={() => clearFieldError('password')}
+                      />
+                      <button
+                        type="button"
+                        className="password-toggle-btn"
+                        aria-pressed={showRegisterPassword}
+                        onClick={() => setShowRegisterPassword((prev) => !prev)}
+                      >
+                        {showRegisterPassword ? 'OCULTAR' : 'VER'}
+                      </button>
+                    </div>
                     {fieldErrors.password && <div className="invalid-feedback d-block">{fieldErrors.password}</div>}
+                  </div>
+                  <div>
+                    <label className="form-label" htmlFor="registerConfirmPassword">REPETIR CONTRASEÑA *</label>
+                    <div className="password-field-wrap">
+                      <input
+                        id="registerConfirmPassword"
+                        name="confirmPassword"
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        className={`form-control${fieldErrors.confirmPassword ? ' is-invalid' : ''}`}
+                        required
+                        minLength={6}
+                        placeholder="Repetí tu contraseña"
+                        onChange={() => clearFieldError('confirmPassword')}
+                      />
+                      <button
+                        type="button"
+                        className="password-toggle-btn"
+                        aria-pressed={showConfirmPassword}
+                        onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      >
+                        {showConfirmPassword ? 'OCULTAR' : 'VER'}
+                      </button>
+                    </div>
+                    {fieldErrors.confirmPassword && (
+                      <div className="invalid-feedback d-block">{fieldErrors.confirmPassword}</div>
+                    )}
                   </div>
                   <button type="submit" className="btn btn-dark modal-add-button" disabled={submitting}>
                     {submitting ? 'CREANDO CUENTA...' : 'CREAR CUENTA →'}

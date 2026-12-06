@@ -32,3 +32,9 @@ export async function updateOrderStatus(req, res) {
   const order = await orderService.updateOrderStatus(db, req.params.id, req.body?.status);
   res.status(200).json(order);
 }
+
+export async function getSalesMetrics(req, res) {
+  const db = req.app.locals.db;
+  const metrics = await orderService.getSalesMetrics(db);
+  res.status(200).json(metrics);
+}

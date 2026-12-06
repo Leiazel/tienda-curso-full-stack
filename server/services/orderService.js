@@ -458,3 +458,186 @@ export async function updateOrderStatus(db, id, status) {
 
   return getOrderByIdentifier(db, orderId);
 }
+
+const PAID_STATUSES = new Set(['paid', 'shipped', 'delivered']);
+const PENDING_STATUSES = new Set(['pending', 'confirmed']);
+
+export async function getSalesMetrics(db) {
+  const [orders] = await db.execute('SELECT * FROM orders ORDER BY created_at DESC, id DESC');
+  const [orderItems] = await db.execute('SELECT * FROM order_items ORDER BY id ASC');
+  const [products] = await db.execute(
+    'SELECT id, slug, name, category_id, price, is_active FROM products WHERE is_active = 1'
+  );
+  const [variants] = await db.execute(
+    'SELECT id, product_id, sku, size, color, stock, is_active FROM product_variants WHERE is_active = 1'
+  );
+  const [categories] = await db.execute('SELECT id, slug, name FROM categories WHERE is_active = 1');
+
+  const categoryById = new Map(categories.map((c) => [c.id, c]));
+  const productById = new Map(products.map((p) => [p.id, p]));
+  const orderById = new Map(orders.map((o) => [o.id, o]));
+
+  let totalRevenue = 0;
+  let paidRevenue = 0;
+  let pendingRevenue = 0;
+  let totalDiscounts = 0;
+  let activeOrders = 0;
+  let paidOrders = 0;
+  let pendingOrders = 0;
+  let cancelledOrders = 0;
+
+  const statusBreakdown = {};
+  for (const st of VALID_ORDER_STATUSES) {
+    statusBreakdown[st] = { count: 0, revenue: 0 };
+  }
+
+  const paymentBreakdown = {};
+  for (const pm of VALID_PAYMENT_METHODS) {
+    paymentBreakdown[pm] = { count: 0, revenue: 0 };
+  }
+
+  const dailyMap = new Map();
+
+  for (const order of orders) {
+    const status = order.status || 'pending';
+    const total = Number(order.total || 0);
+    const discount = Number(order.discount_amount || 0);
+    const method = order.payment_method || 'card';
+
+    if (statusBreakdown[status]) {
+      statusBreakdown[status].count += 1;
+      statusBreakdown[status].revenue = Math.round((statusBreakdown[status].revenue + total) * 100) / 100;
+    }
+
+    if (status === 'cancelled') {
+      cancelledOrders += 1;
+      continue;
+    }
+
+    activeOrders += 1;
+    totalRevenue += total;
+    totalDiscounts += discount;
+
+    if (PAID_STATUSES.has(status)) {
+      paidOrders += 1;
+      paidRevenue += total;
+    } else if (PENDING_STATUSES.has(status)) {
+      pendingOrders += 1;
+      pendingRevenue += total;
+    }
+
+    if (paymentBreakdown[method]) {
+      paymentBreakdown[method].count += 1;
+      paymentBreakdown[method].revenue = Math.round((paymentBreakdown[method].revenue + total) * 100) / 100;
+    }
+
+    const createdDate = order.created_at ? new Date(order.created_at) : new Date();
+    const dayKey = Number.isNaN(createdDate.getTime())
+      ? new Date().toISOString().slice(0, 10)
+      : createdDate.toISOString().slice(0, 10);
+    const prev = dailyMap.get(dayKey) || { date: dayKey, orders: 0, revenue: 0 };
+    prev.orders += 1;
+    prev.revenue = Math.round((prev.revenue + total) * 100) / 100;
+    dailyMap.set(dayKey, prev);
+  }
+
+  let totalUnitsSold = 0;
+  const topProductsMap = new Map();
+  const categorySalesMap = new Map();
+
+  for (const item of orderItems) {
+    const parentOrder = orderById.get(item.order_id);
+    if (!parentOrder || parentOrder.status === 'cancelled') continue;
+
+    const qty = Number(item.quantity || 0);
+    const lineTotal = Number(item.line_total || 0);
+    totalUnitsSold += qty;
+
+    const pKey = item.product_id || item.product_name;
+    const prevProd = topProductsMap.get(pKey) || {
+      productId: item.product_id,
+      productName: item.product_name,
+      unitsSold: 0,
+      revenue: 0,
+    };
+    prevProd.unitsSold += qty;
+    prevProd.revenue = Math.round((prevProd.revenue + lineTotal) * 100) / 100;
+    topProductsMap.set(pKey, prevProd);
+
+    const product = productById.get(item.product_id);
+    const category = product ? categoryById.get(product.category_id) : null;
+    const catName = category ? category.name : 'Otros';
+    const prevCat = categorySalesMap.get(catName) || { category: catName, units: 0, revenue: 0 };
+    prevCat.units += qty;
+    prevCat.revenue = Math.round((prevCat.revenue + lineTotal) * 100) / 100;
+    categorySalesMap.set(catName, prevCat);
+  }
+
+  let totalStockUnits = 0;
+  let outOfStockVariants = 0;
+  const lowStockAlerts = [];
+
+  for (const v of variants) {
+    const prod = productById.get(v.product_id);
+    if (!prod) continue;
+    const stock = Number(v.stock || 0);
+    totalStockUnits += stock;
+    if (stock <= 0) outOfStockVariants += 1;
+    if (stock <= 3) {
+      lowStockAlerts.push({
+        variantId: v.id,
+        productId: prod.id,
+        productSlug: prod.slug,
+        productName: prod.name,
+        sku: v.sku,
+        size: v.size,
+        color: v.color,
+        stock,
+      });
+    }
+  }
+
+  lowStockAlerts.sort((a, b) => a.stock - b.stock);
+
+  const dailySales = Array.from(dailyMap.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-10);
+
+  const topProducts = Array.from(topProductsMap.values())
+    .sort((a, b) => b.revenue - a.revenue || b.unitsSold - a.unitsSold)
+    .slice(0, 6);
+
+  const categorySales = Array.from(categorySalesMap.values()).sort(
+    (a, b) => b.revenue - a.revenue
+  );
+
+  return {
+    summary: {
+      totalRevenue: Math.round(totalRevenue * 100) / 100,
+      paidRevenue: Math.round(paidRevenue * 100) / 100,
+      pendingRevenue: Math.round(pendingRevenue * 100) / 100,
+      totalDiscounts: Math.round(totalDiscounts * 100) / 100,
+      totalOrders: orders.length,
+      activeOrders,
+      paidOrders,
+      pendingOrders,
+      cancelledOrders,
+      averageTicket: activeOrders > 0 ? Math.round((totalRevenue / activeOrders) * 100) / 100 : 0,
+      totalUnitsSold,
+    },
+    statusBreakdown,
+    paymentBreakdown,
+    dailySales,
+    topProducts,
+    categorySales,
+    inventory: {
+      totalProducts: products.length,
+      totalVariants: variants.length,
+      totalStockUnits,
+      outOfStockVariants,
+      lowStockCount: lowStockAlerts.length,
+      lowStockAlerts: lowStockAlerts.slice(0, 12),
+    },
+    generatedAt: new Date().toISOString(),
+  };
+}

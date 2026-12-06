@@ -6,6 +6,7 @@ const router = Router();
 
 router.post('/', optionalAuth, orderController.createOrder);
 router.get('/my-orders', requireAuth, orderController.getMyOrders);
+router.get('/metrics', requireAdminIfProtected, orderController.getSalesMetrics);
 router.get('/', requireAdminIfProtected, orderController.getOrders);
 router.get('/:idOrNumber', orderController.getOrder);
 router.patch('/:id/status', requireAdminIfProtected, orderController.updateOrderStatus);

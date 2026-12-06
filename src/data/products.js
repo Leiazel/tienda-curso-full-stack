@@ -243,7 +243,7 @@ export const products = [
     title: 'UTILITY CROSSBODY BAG & BEANIE SET',
     subtitle: 'Cordura® Ballistic Sling + Gorro Tejido Acanalado',
     price: 65000,
-    category: 'outerwear',
+    category: 'accessories',
     image: '/images/products/ld-utility-06-set.jpg',
     galleryUrls: ['/images/products/ld-utility-06-set.jpg'],
     sizes: ['ONE SIZE'],

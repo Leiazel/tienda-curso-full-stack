@@ -27,7 +27,14 @@ export default function Navbar({
   onNavigate,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const isAdmin = currentUser?.role === 'admin'
   const authLabel = currentUser ? (currentUser.firstName || 'CUENTA').toUpperCase() : 'INGRESAR'
+  const navDesktopLinks = isAdmin
+    ? [...desktopLinks, { label: 'ADMIN', page: 'admin', isAdminLink: true }]
+    : desktopLinks
+  const navDrawerLinks = isAdmin
+    ? [...drawerLinks, { label: 'PANEL ADMIN', page: 'admin', tag: 'GESTIÓN EN VIVO' }]
+    : drawerLinks
 
   useEffect(() => {
     setMobileMenuOpen(false)
@@ -61,9 +68,9 @@ export default function Navbar({
         <PromoBar />
         <header id="mainNav" className="main-nav">
           <nav className="nav-links" aria-label="Navegación principal">
-            {desktopLinks.map((link) => (
+            {navDesktopLinks.map((link) => (
               <a
-                className={activePage === link.page ? 'active' : ''}
+                className={`${activePage === link.page ? 'active' : ''}${link.isAdminLink ? ' nav-admin-link' : ''}`.trim()}
                 href={`#${link.page}`}
                 key={link.label}
                 onClick={(e) => handleNavigate(e, link.page)}
@@ -162,7 +169,7 @@ export default function Navbar({
         </div>
 
         <nav className="mobile-nav-links" aria-label="Navegación móvil">
-          {drawerLinks.map((link) => {
+          {navDrawerLinks.map((link) => {
             const isActive = activePage === link.page
             return (
               <a

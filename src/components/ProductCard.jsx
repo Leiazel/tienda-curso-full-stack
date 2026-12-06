@@ -1,8 +1,7 @@
 import Skull from './Skull.jsx'
 import { formatPrice, getProductColors } from '../api/client.js'
 
-function Ribbon({ soldOut }) {
-  const label = soldOut ? 'AGOTADO' : 'AGREGAR AL CARRITO'
+function Ribbon({ label }) {
   const ribbon = Array.from({ length: 5 }, (_, index) => (
     <span className="ribbon-item" key={index}>
       <Skull />
@@ -21,12 +20,40 @@ function Ribbon({ soldOut }) {
 export default function ProductCard({ product, onQuickView, onAddToCart, extra = false }) {
   const isSoldOut = product.inStock === false
   const colors = getProductColors(product)
+  const needsVariantSelection =
+    (Array.isArray(product.sizes) && product.sizes.length > 1) || colors.length > 1
+
+  const desktopLabel = isSoldOut
+    ? 'AGOTADO'
+    : needsVariantSelection
+      ? 'ELEGIR TALLE'
+      : 'AGREGAR AL CARRITO'
+  const mobileLabel = isSoldOut
+    ? 'AGOTADO'
+    : needsVariantSelection
+      ? '+ ELEGIR TALLE'
+      : '+ AGREGAR'
+
+  function handleQuickAction(event) {
+    event?.stopPropagation()
+    if (isSoldOut) return
+    if (needsVariantSelection) {
+      onQuickView?.(product)
+    } else {
+      onAddToCart?.(product)
+    }
+  }
 
   return (
     <article className={`product-card${extra ? ' hidden-extra revealed' : ''}`}>
       <span className="torn-badge">{product.badge}</span>
       <div className="product-media-box">
-        <img src={product.image} alt={`${product.title} - ${product.subtitle}`} />
+        <img
+          src={product.image}
+          alt={`${product.title} - ${product.subtitle}`}
+          loading="lazy"
+          decoding="async"
+        />
         <button
           type="button"
           className="product-media-trigger"
@@ -37,13 +64,14 @@ export default function ProductCard({ product, onQuickView, onAddToCart, extra =
           type="button"
           className="add-to-cart-ribbon"
           disabled={isSoldOut}
-          onClick={(event) => {
-            event.stopPropagation()
-            onAddToCart(product)
-          }}
-          aria-label={`Agregar ${product.title} al carrito`}
+          onClick={handleQuickAction}
+          aria-label={
+            needsVariantSelection
+              ? `Elegir talle de ${product.title}`
+              : `Agregar ${product.title} al carrito`
+          }
         >
-          <Ribbon soldOut={isSoldOut} />
+          <Ribbon label={desktopLabel} />
         </button>
       </div>
       <div className="product-meta">
@@ -71,9 +99,9 @@ export default function ProductCard({ product, onQuickView, onAddToCart, extra =
           type="button"
           className="product-mobile-add-btn"
           disabled={isSoldOut}
-          onClick={() => onAddToCart(product)}
+          onClick={handleQuickAction}
         >
-          {isSoldOut ? 'AGOTADO' : '+ AGREGAR'}
+          {mobileLabel}
         </button>
       </div>
     </article>

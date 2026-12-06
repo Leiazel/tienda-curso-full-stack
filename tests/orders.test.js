@@ -35,6 +35,8 @@ describe('Promo codes and transactional checkout orders API', () => {
     const body = await res.json();
     assert.equal(body.valid, true);
     assert.equal(body.code, 'FIRST15');
+    assert.equal(typeof body.minOrderAmount, 'number');
+    assert.equal(body.minOrderAmount, 0);
     assert.equal(body.discountAmount, 30);
     assert.equal(body.finalTotal, 170);
 
@@ -132,5 +134,41 @@ describe('Promo codes and transactional checkout orders API', () => {
     const afterProd = await (await fetch(`${baseUrl}/api/products/ld-hoodie-01`)).json();
     const afterHoodieStock = afterProd.variants.find((v) => v.size === 'M').stock;
     assert.equal(afterHoodieStock, beforeHoodieStock);
+  });
+
+  it('GET /api/orders/metrics computes real live sales, order breakdown, and inventory metrics', async () => {
+    const orderRes = await fetch(`${baseUrl}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerName: 'Laura Ventas',
+        customerEmail: 'laura@example.com',
+        shippingAddress: 'Av. Callao 450',
+        shippingCity: 'CABA',
+        paymentMethod: 'mercadopago',
+        items: [{ slug: 'ld-hoodie-01', size: 'M', quantity: 1 }],
+      }),
+    });
+    assert.equal(orderRes.status, 201);
+    const created = await orderRes.json();
+
+    const paidRes = await fetch(`${baseUrl}/api/orders/${created.id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'paid' }),
+    });
+    assert.equal(paidRes.status, 200);
+
+    const metricsRes = await fetch(`${baseUrl}/api/orders/metrics`);
+    assert.equal(metricsRes.status, 200);
+    const metrics = await metricsRes.json();
+
+    assert.ok(metrics.summary.paidOrders >= 1);
+    assert.ok(metrics.summary.paidRevenue >= created.total);
+    assert.ok(metrics.summary.totalUnitsSold >= 1);
+    assert.ok(Array.isArray(metrics.topProducts) && metrics.topProducts.length >= 1);
+    assert.ok(Array.isArray(metrics.dailySales) && metrics.dailySales.length >= 1);
+    assert.ok(metrics.inventory.totalProducts >= 1);
+    assert.ok(metrics.generatedAt);
   });
 });

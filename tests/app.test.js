@@ -27,6 +27,7 @@ describe('API base endpoints', () => {
     const res = await fetch(`${baseUrl}/`);
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') || '', /^text\/html/);
+    assert.equal(res.headers.get('cross-origin-opener-policy'), 'same-origin-allow-popups');
 
     const html = await res.text();
     assert.match(html, /<!doctype html>/i);

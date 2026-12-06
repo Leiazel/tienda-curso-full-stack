@@ -83,6 +83,7 @@ export async function validatePromoCode(db, { code, subtotal = 0 }) {
     description: promo.description,
     discountType: promo.discount_type,
     discountValue,
+    minOrderAmount: Number(promo.min_order_amount),
     subtotal: numericSubtotal,
     discountAmount,
     finalTotal,

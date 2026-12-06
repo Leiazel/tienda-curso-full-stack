@@ -21,6 +21,7 @@ import MobileBottomNav from './components/MobileBottomNav.jsx'
 import Navbar from './components/Navbar.jsx'
 import QuickViewModal from './components/QuickViewModal.jsx'
 import AboutPage from './pages/AboutPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
 import CatalogPage from './pages/CatalogPage.jsx'
 import ContactPage from './pages/ContactPage.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -32,6 +33,7 @@ const pages = {
   about: AboutPage,
   lookbook: LookbookPage,
   contact: ContactPage,
+  admin: AdminPage,
 }
 
 export default function App({ page = 'home' }) {
@@ -41,6 +43,7 @@ export default function App({ page = 'home' }) {
     if (hash === 'contact' || hash === 'contacto') return 'contact'
     if (hash === 'about' || hash === 'nosotros') return 'about'
     if (hash === 'lookbook' || hash === 'lookbooks') return 'lookbook'
+    if (hash === 'admin' || hash === 'panel') return 'admin'
     return page || 'home'
   })
 
@@ -55,14 +58,21 @@ export default function App({ page = 'home' }) {
   const [currentUser, setCurrentUser] = useState(null)
   const [googleClientId, setGoogleClientId] = useState(null)
   const [isOfflineCatalog, setIsOfflineCatalog] = useState(false)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState(null)
   const toastTimer = useRef()
   const Page = pages[currentPage] ?? HomePage
 
-  const showToast = useCallback((message) => {
-    setToast(message)
+  const showToast = useCallback((message, options = null) => {
+    const payload = typeof message === 'string'
+      ? {
+          message,
+          actionLabel: options?.actionLabel || null,
+          onAction: options?.onAction || null,
+        }
+      : message
+    setToast(payload)
     window.clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setToast(''), 2600)
+    toastTimer.current = window.setTimeout(() => setToast(null), options?.duration || 3200)
   }, [])
 
   const loadProducts = useCallback(async () => {
@@ -70,7 +80,27 @@ export default function App({ page = 'home' }) {
       const data = await apiRequest('/api/products?limit=50')
       const items = Array.isArray(data?.items) ? data.items : []
       if (items.length > 0) {
-        setProducts(items.map(normalizeProduct))
+        const normalized = items.map(normalizeProduct)
+        setProducts(normalized)
+        setCart((prevCart) =>
+          prevCart
+            .map((item) => {
+              const liveProduct = normalized.find((p) => (p.slug || p.id) === (item.slug || item.id))
+              if (!liveProduct) return item
+              const variant = findVariant(liveProduct, item.size, item.color)
+              if (!variant) return item
+              if (variant.stock <= 0) return null
+              return {
+                ...item,
+                id: liveProduct.id,
+                variantId: variant.id ?? item.variantId,
+                price: variant.priceOverride ?? liveProduct.price,
+                maxStock: variant.stock,
+                qty: Math.min(item.qty, variant.stock),
+              }
+            })
+            .filter(Boolean),
+        )
       }
       setIsOfflineCatalog(false)
     } catch {
@@ -112,11 +142,27 @@ export default function App({ page = 'home' }) {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.toLowerCase().replace('#', '')
-      if (hash === 'catalog' || hash === 'catalogo' || hash === 'tienda') setCurrentPage('catalog')
-      else if (hash === 'contact' || hash === 'contacto') setCurrentPage('contact')
-      else if (hash === 'about' || hash === 'nosotros') setCurrentPage('about')
-      else if (hash === 'lookbook' || hash === 'lookbooks') setCurrentPage('lookbook')
-      else if (hash === '' || hash === 'home' || hash === 'inicio') setCurrentPage('home')
+      let matched = false
+      if (hash === 'catalog' || hash === 'catalogo' || hash === 'tienda') {
+        setCurrentPage('catalog')
+        matched = true
+      } else if (hash === 'contact' || hash === 'contacto') {
+        setCurrentPage('contact')
+        matched = true
+      } else if (hash === 'about' || hash === 'nosotros') {
+        setCurrentPage('about')
+        matched = true
+      } else if (hash === 'lookbook' || hash === 'lookbooks') {
+        setCurrentPage('lookbook')
+        matched = true
+      } else if (hash === 'admin' || hash === 'panel') {
+        setCurrentPage('admin')
+        matched = true
+      } else if (hash === '' || hash === 'home' || hash === 'inicio') {
+        setCurrentPage('home')
+        matched = true
+      }
+      if (matched) window.scrollTo({ top: 0, behavior: 'smooth' })
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
@@ -210,7 +256,13 @@ export default function App({ page = 'home' }) {
       showToast(`STOCK MÁXIMO ALCANZADO (${variant.stock})`)
     } else {
       const label = resolvedColor ? `${resolvedSize} · ${resolvedColor}` : resolvedSize
-      showToast(`AGREGADO ${product.title} (${label})`)
+      showToast(`AGREGADO ${product.title} (${label})`, {
+        actionLabel: 'VER CARRITO →',
+        onAction: () => {
+          setToast(null)
+          setCartOpen(true)
+        },
+      })
     }
   }
 
@@ -264,6 +316,20 @@ export default function App({ page = 'home' }) {
   }
   const total = Math.max(0, Math.round(subtotal - discount))
 
+  useEffect(() => {
+    if (
+      appliedPromo &&
+      appliedPromo.minOrderAmount > 0 &&
+      subtotal > 0 &&
+      subtotal < appliedPromo.minOrderAmount
+    ) {
+      const code = appliedPromo.code
+      const min = appliedPromo.minOrderAmount
+      setAppliedPromo(null)
+      showToast(`CUPÓN ${code} QUITADO (MÍN. ${formatPrice(min)})`)
+    }
+  }, [subtotal, appliedPromo, showToast])
+
   async function handleApplyPromo(rawCode) {
     const code = rawCode.trim().toUpperCase()
     if (!code) {
@@ -280,6 +346,7 @@ export default function App({ page = 'home' }) {
         discountType: result.discountType,
         discountValue: result.discountValue,
         discountAmount: result.discountAmount,
+        minOrderAmount: Number(result.minOrderAmount || 0),
       })
       const label =
         result.discountType === 'percentage'
@@ -290,6 +357,17 @@ export default function App({ page = 'home' }) {
       setAppliedPromo(null)
       return { valid: false, message: `✕ ${(err.message || 'CÓDIGO INVÁLIDO').toUpperCase()}` }
     }
+  }
+
+  function handleClearPromo() {
+    setAppliedPromo(null)
+    showToast('CUPÓN QUITADO')
+  }
+
+  function handleClearCart() {
+    setCart([])
+    setAppliedPromo(null)
+    showToast('CARRITO VACIADO')
   }
 
   function handleOpenCheckout() {
@@ -343,8 +421,11 @@ export default function App({ page = 'home' }) {
       <Page
         products={pageProducts}
         isOffline={isOfflineCatalog}
+        currentUser={currentUser}
         onAddToCart={addToCart}
         onQuickView={setQuickViewProduct}
+        onCatalogChanged={loadProducts}
+        onOpenAuth={() => setAuthOpen(true)}
         onToast={showToast}
         onNavigate={navigate}
       />
@@ -373,6 +454,9 @@ export default function App({ page = 'home' }) {
         onUpdateQuantity={updateQuantity}
         onRemove={removeItem}
         onApplyPromo={handleApplyPromo}
+        onClearPromo={handleClearPromo}
+        onClearCart={handleClearCart}
+        onNavigate={navigate}
         onCheckout={handleOpenCheckout}
       />
       <CheckoutModal
@@ -385,6 +469,14 @@ export default function App({ page = 'home' }) {
         currentUser={currentUser}
         onClose={() => setCheckoutOpen(false)}
         onOrderConfirmed={handleOrderConfirmed}
+        onEditCart={() => {
+          setCheckoutOpen(false)
+          setCartOpen(true)
+        }}
+        onOpenAuth={() => {
+          setCheckoutOpen(false)
+          setAuthOpen(true)
+        }}
         onViewOrders={() => {
           setCheckoutOpen(false)
           setAuthOpen(true)
@@ -396,10 +488,23 @@ export default function App({ page = 'home' }) {
         googleClientId={googleClientId}
         onClose={() => setAuthOpen(false)}
         onAuthSuccess={handleAuthSuccess}
+        onOpenAdmin={() => {
+          setAuthOpen(false)
+          navigate('admin')
+        }}
         onLogout={handleLogout}
       />
       <div className={`toast-banner${toast ? ' show' : ''}`} role="status" aria-live="polite">
-        {toast}
+        <span>{toast?.message || ''}</span>
+        {toast?.actionLabel && toast?.onAction && (
+          <button
+            type="button"
+            className="toast-action-btn"
+            onClick={toast.onAction}
+          >
+            {toast.actionLabel}
+          </button>
+        )}
       </div>
     </>
   )

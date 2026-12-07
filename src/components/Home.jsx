@@ -1,12 +1,23 @@
 import { useEffect, useState } from 'react'
 import { heroImage } from '../data/products.js'
+import '../styles/Home.css'
+
+const FLOATING_WORDS = ['LIBERTAD', 'ESPÍRITU', 'ESTILO', 'RITMO']
 
 export default function HeroSection() {
   const [introAnimation, setIntroAnimation] = useState(true)
+  const [wordIndex, setWordIndex] = useState(0)
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIntroAnimation(false), 2400)
     return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % FLOATING_WORDS.length)
+    }, 2400)
+    return () => window.clearInterval(interval)
   }, [])
 
   return (
@@ -21,12 +32,15 @@ export default function HeroSection() {
       <div className="hero-center">
         <div className="hero-typography">
           <div className="hero-line-1">
-            <span className="font-wide textured-espresso">ABRAZA</span>
-            <span className="hero-tag hero-tag-freedom">LIBERTAD</span>
-            <span className="hero-tag hero-tag-spirit">ESPÍRITU</span>
+            <span className="font-wide textured-espresso">ELEGÍ TU</span>
           </div>
-          <div className="hero-line-2">
-            <span className="font-condensed textured-espresso">LO QUE TE HACE</span>
+          <div className="hero-line-2" aria-live="polite">
+            <span
+              key={FLOATING_WORDS[wordIndex]}
+              className="font-condensed textured-espresso hero-floating-word"
+            >
+              {FLOATING_WORDS[wordIndex]}
+            </span>
           </div>
           <div className="hero-line-3-wrap">
             <svg className="hero-crown" viewBox="0 0 64 42" fill="none" stroke="currentColor">
@@ -63,7 +77,7 @@ export default function HeroSection() {
 
       <div className="hero-bottom">
         <span>©2026</span>
-        
+
         <p className="hero-mission">
           CREAMOS LOOKS ÚNICOS QUE FUSIONAN MATERIALES NATURALES CON DISEÑO AUDAZ, PRIORIZANDO LA PRODUCCIÓN LOCAL PARA REDUCIR EL IMPACTO AMBIENTAL.
         </p>

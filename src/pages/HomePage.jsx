@@ -1,9 +1,9 @@
 import CautionTape from '../components/CautionTape.jsx'
 import FeaturedSection from '../components/FeaturedSection.jsx'
-import HeroSection from '../components/HeroSection.jsx'
+import HeroSection from '../components/Home.jsx'
 import LookbookSection from '../components/LookbookSection.jsx'
 
-export default function HomePage({ products = [], onAddToCart, onQuickView }) {
+export default function HomePage({ products = [], onAddToCart, onQuickView, onToast }) {
   return (
     <main>
       <HeroSection />
@@ -15,6 +15,7 @@ export default function HomePage({ products = [], onAddToCart, onQuickView }) {
         products={products.filter((product) => !product.extra)}
         onAddToCart={onAddToCart}
         onQuickView={onQuickView}
+        onToast={onToast}
       />
     </main>
   )

@@ -86,28 +86,29 @@ export default function FeaturedSection({
           </div>
 
           <div className="destroy-me-wrap">
-            <button
-              type="button"
-              className={`destroy-me-block${destroyed ? ' is-active' : ''}`}
-              onClick={handleDestroyClick}
-              aria-expanded={destroyed}
-              aria-label="Destruir sección y revelar cupón secreto de 15% OFF"
-            >
-              <span className="font-tag destroy-me-label">DESTRÚYEME</span>
-              <svg
-                className="destroy-crack-svg"
-                viewBox="0 0 110 130"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            {!destroyed && (
+              <button
+                type="button"
+                className="destroy-me-block"
+                onClick={handleDestroyClick}
+                aria-label="Romper la grieta y revelar cupón secreto de 15% OFF"
               >
-                <path d="M74 4L56 32L60 44L40 66L45 84L72 96L94 124" />
-                <path d="M40 66L16 74M72 96L54 114M72 96L92 84" />
-              </svg>
-            </button>
+                <span className="destroy-crack-hint">¡ROMPÉ LA GRIETA!</span>
+                <svg
+                  className="destroy-crack-svg"
+                  viewBox="0 0 240 70"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 14L40 22L58 12L92 34L112 24L140 46L166 36L190 56L236 62" />
+                  <path d="M92 34L84 52L70 60M140 46L148 64M112 24L120 8M190 56L212 44M58 12L50 0" />
+                </svg>
+              </button>
+            )}
 
             {destroyed && (
               <div className="destroy-coupon-card" role="status" aria-live="polite">

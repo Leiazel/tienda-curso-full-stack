@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import useFocusTrap from '../hooks/useFocusTrap.js'
 import {
   findVariant,
   formatPrice,
@@ -35,6 +36,9 @@ export default function QuickViewModal({ product, onClose, onAddToCart }) {
   const [selectedSize, setSelectedSize] = useState('')
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [showSizeGuide, setShowSizeGuide] = useState(false)
+  const dialogRef = useRef(null)
+
+  useFocusTrap(dialogRef, Boolean(product))
 
   const galleryImages = useMemo(() => {
     if (!product) return []
@@ -91,7 +95,14 @@ export default function QuickViewModal({ product, onClose, onAddToCart }) {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="quickViewTitle">
+      <section
+        ref={dialogRef}
+        className="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quickViewTitle"
+        tabIndex={-1}
+      >
         <button className="modal-close" type="button" onClick={onClose} aria-label="Cerrar vista rápida">
           ×
         </button>

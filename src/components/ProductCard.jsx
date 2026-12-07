@@ -58,7 +58,8 @@ export default function ProductCard({ product, onQuickView, onAddToCart, extra =
           type="button"
           className="product-media-trigger"
           onClick={() => onQuickView(product)}
-          aria-label={`Ver detalles de ${product.title}`}
+          tabIndex={-1}
+          aria-hidden="true"
         />
         <button
           type="button"

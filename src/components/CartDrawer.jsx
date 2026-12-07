@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatPrice } from '../api/client.js'
+import useFocusTrap from '../hooks/useFocusTrap.js'
 
 const PROMO_SUGGESTIONS = ['FIRST15', 'URBAN10', 'SNEAKER20']
 
@@ -24,7 +25,10 @@ export default function CartDrawer({
   const [promoValid, setPromoValid] = useState(false)
   const [applying, setApplying] = useState(false)
   const hadPromoRef = useRef(false)
+  const drawerRef = useRef(null)
   const count = cart.reduce((items, item) => items + item.qty, 0)
+
+  useFocusTrap(drawerRef, isOpen)
 
   useEffect(() => {
     if (cart.length === 0) {
@@ -61,15 +65,24 @@ export default function CartDrawer({
         type="button"
         className={`cart-overlay${isOpen ? ' open' : ''}`}
         onClick={onClose}
-        aria-label="Cerrar carrito"
-        tabIndex={isOpen ? 0 : -1}
+        aria-hidden="true"
+        tabIndex={-1}
       />
-      <aside className={`cart-drawer${isOpen ? ' open' : ''}`} aria-label="Carrito de compras">
+      <aside
+        ref={drawerRef}
+        className={`cart-drawer${isOpen ? ' open' : ''}`}
+        role="dialog"
+        aria-modal={isOpen ? 'true' : undefined}
+        aria-labelledby="cartDrawerTitle"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        tabIndex={-1}
+      >
         <div className="cart-drawer-header">
-          <div className="cart-title">
+          <h2 className="cart-title" id="cartDrawerTitle">
             <span>TU CARRITO</span>
             <span className="cart-badge">{String(count).padStart(2, '0')}</span>
-          </div>
+          </h2>
           <div className="d-flex align-items-center gap-2">
             {cart.length > 0 && onClearCart && (
               <button
@@ -185,7 +198,7 @@ export default function CartDrawer({
                 {applying ? '...' : 'APLICAR'}
               </button>
             </div>
-            <div className="promo-suggestions" aria-label="Cupones disponibles">
+            <div className="promo-suggestions" role="group" aria-label="Cupones disponibles">
               {PROMO_SUGGESTIONS.map((code) => (
                 <button
                   key={code}

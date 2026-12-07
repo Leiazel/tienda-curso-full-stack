@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiRequest, extractFieldErrors, formatPrice } from '../api/client.js'
+import useFocusTrap from '../hooks/useFocusTrap.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -27,6 +28,9 @@ export default function AuthModal({
   const [ordersRefreshKey, setOrdersRefreshKey] = useState(0)
   const googleContainerRef = useRef(null)
   const submittingRef = useRef(false)
+  const dialogRef = useRef(null)
+
+  useFocusTrap(dialogRef, isOpen)
 
   useEffect(() => {
     if (isOpen && !currentUser) {
@@ -232,7 +236,14 @@ export default function AuthModal({
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <section className="modal-card modal-card-single modal-card-narrow" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <section
+        ref={dialogRef}
+        className="modal-card modal-card-single modal-card-narrow"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="authModalTitle"
+        tabIndex={-1}
+      >
         <button className="modal-close" type="button" onClick={onClose} aria-label="Cerrar cuenta">
           ×
         </button>
@@ -358,6 +369,8 @@ export default function AuthModal({
             <div className="auth-tabs" role="tablist">
               <button
                 type="button"
+                role="tab"
+                aria-selected={tab === 'login'}
                 className={`auth-tab${tab === 'login' ? ' active' : ''}`}
                 onClick={() => {
                   setTab('login')
@@ -369,6 +382,8 @@ export default function AuthModal({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={tab === 'register'}
                 className={`auth-tab${tab === 'register' ? ' active' : ''}`}
                 onClick={() => {
                   setTab('register')
@@ -395,13 +410,20 @@ export default function AuthModal({
                       id="loginEmail"
                       name="email"
                       type="email"
+                      autoComplete="email"
                       className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`}
                       required
                       defaultValue={pendingClaimOrder?.customerEmail || ''}
                       placeholder="cliente@ldstore.com"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? 'loginEmailError' : undefined}
                       onChange={() => clearFieldError('email')}
                     />
-                    {fieldErrors.email && <div className="invalid-feedback d-block">{fieldErrors.email}</div>}
+                    {fieldErrors.email && (
+                      <div id="loginEmailError" className="invalid-feedback d-block">
+                        {fieldErrors.email}
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label className="form-label" htmlFor="loginPassword">CONTRASEÑA</label>
@@ -410,10 +432,13 @@ export default function AuthModal({
                         id="loginPassword"
                         name="password"
                         type={showLoginPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
                         className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`}
                         required
                         minLength={6}
                         placeholder="••••••••"
+                        aria-invalid={Boolean(fieldErrors.password)}
+                        aria-describedby={fieldErrors.password ? 'loginPasswordError' : undefined}
                         onChange={() => clearFieldError('password')}
                       />
                       <button
@@ -425,7 +450,11 @@ export default function AuthModal({
                         {showLoginPassword ? 'OCULTAR' : 'VER'}
                       </button>
                     </div>
-                    {fieldErrors.password && <div className="invalid-feedback d-block">{fieldErrors.password}</div>}
+                    {fieldErrors.password && (
+                      <div id="loginPasswordError" className="invalid-feedback d-block">
+                        {fieldErrors.password}
+                      </div>
+                    )}
                   </div>
                   <button type="submit" className="btn btn-dark modal-add-button" disabled={submitting}>
                     {submitting ? 'INGRESANDO...' : 'INGRESAR →'}
@@ -442,14 +471,21 @@ export default function AuthModal({
                         id="registerFirstName"
                         name="firstName"
                         type="text"
+                        autoComplete="given-name"
                         className={`form-control${fieldErrors.firstName ? ' is-invalid' : ''}`}
                         required
                         minLength={2}
                         defaultValue={(pendingClaimOrder?.customerName || '').split(' ')[0] || ''}
                         placeholder="Ludmila"
+                        aria-invalid={Boolean(fieldErrors.firstName)}
+                        aria-describedby={fieldErrors.firstName ? 'registerFirstNameError' : undefined}
                         onChange={() => clearFieldError('firstName')}
                       />
-                      {fieldErrors.firstName && <div className="invalid-feedback d-block">{fieldErrors.firstName}</div>}
+                      {fieldErrors.firstName && (
+                        <div id="registerFirstNameError" className="invalid-feedback d-block">
+                          {fieldErrors.firstName}
+                        </div>
+                      )}
                     </div>
                     <div className="col-6">
                       <label className="form-label" htmlFor="registerLastName">APELLIDO *</label>
@@ -457,14 +493,21 @@ export default function AuthModal({
                         id="registerLastName"
                         name="lastName"
                         type="text"
+                        autoComplete="family-name"
                         className={`form-control${fieldErrors.lastName ? ' is-invalid' : ''}`}
                         required
                         minLength={2}
                         defaultValue={(pendingClaimOrder?.customerName || '').split(' ').slice(1).join(' ') || ''}
                         placeholder="Ramírez"
+                        aria-invalid={Boolean(fieldErrors.lastName)}
+                        aria-describedby={fieldErrors.lastName ? 'registerLastNameError' : undefined}
                         onChange={() => clearFieldError('lastName')}
                       />
-                      {fieldErrors.lastName && <div className="invalid-feedback d-block">{fieldErrors.lastName}</div>}
+                      {fieldErrors.lastName && (
+                        <div id="registerLastNameError" className="invalid-feedback d-block">
+                          {fieldErrors.lastName}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div>
@@ -473,13 +516,20 @@ export default function AuthModal({
                       id="registerEmail"
                       name="email"
                       type="email"
+                      autoComplete="email"
                       className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`}
                       required
                       defaultValue={pendingClaimOrder?.customerEmail || ''}
                       placeholder="tu@email.com"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? 'registerEmailError' : undefined}
                       onChange={() => clearFieldError('email')}
                     />
-                    {fieldErrors.email && <div className="invalid-feedback d-block">{fieldErrors.email}</div>}
+                    {fieldErrors.email && (
+                      <div id="registerEmailError" className="invalid-feedback d-block">
+                        {fieldErrors.email}
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label className="form-label" htmlFor="registerPhone">TELÉFONO (OPCIONAL)</label>
@@ -487,11 +537,18 @@ export default function AuthModal({
                       id="registerPhone"
                       name="phone"
                       type="tel"
+                      autoComplete="tel"
                       className={`form-control${fieldErrors.phone ? ' is-invalid' : ''}`}
                       placeholder="+54 11 5555-1234"
+                      aria-invalid={Boolean(fieldErrors.phone)}
+                      aria-describedby={fieldErrors.phone ? 'registerPhoneError' : undefined}
                       onChange={() => clearFieldError('phone')}
                     />
-                    {fieldErrors.phone && <div className="invalid-feedback d-block">{fieldErrors.phone}</div>}
+                    {fieldErrors.phone && (
+                      <div id="registerPhoneError" className="invalid-feedback d-block">
+                        {fieldErrors.phone}
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label className="form-label" htmlFor="registerPassword">CONTRASEÑA (MÍN. 6) *</label>
@@ -500,10 +557,13 @@ export default function AuthModal({
                         id="registerPassword"
                         name="password"
                         type={showRegisterPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
                         className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`}
                         required
                         minLength={6}
                         placeholder="Mínimo 6 caracteres"
+                        aria-invalid={Boolean(fieldErrors.password)}
+                        aria-describedby={fieldErrors.password ? 'registerPasswordError' : undefined}
                         onChange={() => clearFieldError('password')}
                       />
                       <button
@@ -515,7 +575,11 @@ export default function AuthModal({
                         {showRegisterPassword ? 'OCULTAR' : 'VER'}
                       </button>
                     </div>
-                    {fieldErrors.password && <div className="invalid-feedback d-block">{fieldErrors.password}</div>}
+                    {fieldErrors.password && (
+                      <div id="registerPasswordError" className="invalid-feedback d-block">
+                        {fieldErrors.password}
+                      </div>
+                    )}
                   </div>
                   <div>
                     <label className="form-label" htmlFor="registerConfirmPassword">REPETIR CONTRASEÑA *</label>
@@ -524,10 +588,15 @@ export default function AuthModal({
                         id="registerConfirmPassword"
                         name="confirmPassword"
                         type={showConfirmPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
                         className={`form-control${fieldErrors.confirmPassword ? ' is-invalid' : ''}`}
                         required
                         minLength={6}
                         placeholder="Repetí tu contraseña"
+                        aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                        aria-describedby={
+                          fieldErrors.confirmPassword ? 'registerConfirmPasswordError' : undefined
+                        }
                         onChange={() => clearFieldError('confirmPassword')}
                       />
                       <button
@@ -540,7 +609,9 @@ export default function AuthModal({
                       </button>
                     </div>
                     {fieldErrors.confirmPassword && (
-                      <div className="invalid-feedback d-block">{fieldErrors.confirmPassword}</div>
+                      <div id="registerConfirmPasswordError" className="invalid-feedback d-block">
+                        {fieldErrors.confirmPassword}
+                      </div>
                     )}
                   </div>
                   <button type="submit" className="btn btn-dark modal-add-button" disabled={submitting}>

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchCatalogProducts, filterProductsLocally, formatPrice } from '../api/client.js'
+import BackToTopButton from '../components/BackToTopButton.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import '../styles/Catalog.css'
 
 const PRODUCT_TYPES = [
   { id: 'all', label: 'TODO EL DROP' },
@@ -252,7 +254,7 @@ export default function CatalogPage({ products, isOffline = false, onAddToCart, 
   }
 
   return (
-    <main className="catalog-page">
+    <main id="main-content" tabIndex={-1} className="catalog-page">
       <header className="catalog-header container">
         <p className="catalog-eyebrow">L&amp;D™ DROP 04 / INDUMENTARIA &amp; CALZADO EN SERIES PEQUEÑAS</p>
         <h1 className="font-wide-left textured-black">LA COLECCIÓN</h1>
@@ -450,7 +452,7 @@ export default function CatalogPage({ products, isOffline = false, onAddToCart, 
           </div>
 
           {activeChips.length > 0 && (
-            <div className="active-filters-bar" aria-label="Filtros activos">
+            <div className="active-filters-bar" role="group" aria-label="Filtros activos">
               {activeChips.map((chip) => (
                 <button
                   key={chip.key}
@@ -532,6 +534,8 @@ export default function CatalogPage({ products, isOffline = false, onAddToCart, 
           </div>
         )}
       </section>
+
+      <BackToTopButton ariaLabel="Volver arriba del catálogo" />
     </main>
   )
 }

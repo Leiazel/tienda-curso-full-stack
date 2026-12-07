@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { lookbookSlides as defaultSlides } from '../data/products.js'
+import '../styles/Home.css'
 import CautionTape from './CautionTape.jsx'
 import Skull from './Skull.jsx'
 
@@ -55,7 +56,16 @@ export default function LookbookSection({ slides = defaultSlides, showTape = tru
               ‹
             </button>
             <div className="lookbook-photo-box">
-              <img src={slide.image} alt={slide.line1} />
+              <img
+                src={slide.image}
+                alt={`${slide.line1} — ${slide.line2}`}
+                style={slide.objectPosition ? { objectPosition: slide.objectPosition } : undefined}
+              />
+              <div className="limited-overlay-wrap">
+                <span className="limited-tag">LIMITADO</span>
+                <span className="lookbook-slide-line">{slide.line1}</span>
+                <span className="lookbook-slide-line">{slide.line2}</span>
+              </div>
             </div>
             <button
               type="button"
@@ -66,11 +76,6 @@ export default function LookbookSection({ slides = defaultSlides, showTape = tru
               ›
             </button>
           </div>
-          <div className="limited-overlay-wrap">
-            <span className="limited-tag">LIMITADO</span>
-            <span className="only-1500-white">{slide.line1}</span>
-            <span className="for-this-drop-black">{slide.line2}</span>
-          </div>
         </div>
 
         <div className="editorial-right-col">
@@ -79,7 +84,7 @@ export default function LookbookSection({ slides = defaultSlides, showTape = tru
           </p>
           <a href="#catalog" className="buy-shoes-cta">
             <span className="buy-shoes-text">COMPRAR CALZADO</span>
-            <svg className="yellow-underline-svg" viewBox="0 0 210 18" fill="none">
+            <svg className="yellow-underline-svg" viewBox="0 0 210 18" fill="none" aria-hidden="true">
               <path
                 className="yellow-underline-path"
                 d="M6 12C68 8 134 6 196 5"

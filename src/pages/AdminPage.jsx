@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiRequest, formatPrice } from '../api/client.js'
+import '../styles/Admin.css'
 
 const STATUS_META = {
   pending: { label: 'PENDIENTE', tone: 'pending' },
@@ -341,7 +342,7 @@ export default function AdminPage({
 
   if (!isAdmin) {
     return (
-      <main className="admin-page">
+      <main id="main-content" tabIndex={-1} className="admin-page">
         <div className="container py-5">
           <div className="admin-guard-card">
             <span className="modal-eyebrow modal-eyebrow-pink">ACCESO RESTRINGIDO // ADMIN</span>
@@ -376,7 +377,7 @@ export default function AdminPage({
   )
 
   return (
-    <main className="admin-page">
+    <main id="main-content" tabIndex={-1} className="admin-page">
       <header className="admin-header">
         <div className="container">
           <div className="admin-header-top">

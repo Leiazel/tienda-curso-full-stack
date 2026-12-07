@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { apiRequest, extractFieldErrors } from '../api/client.js'
+import '../styles/Contact.css'
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false)
@@ -28,14 +29,33 @@ export default function ContactPage() {
     setFieldErrors({})
     setSubmitted(false)
 
-    if (!form.checkValidity()) return
-
     const formData = new FormData(form)
     const fullName = String(formData.get('name') || '').trim()
-    const [firstName, ...rest] = fullName.split(/\s+/)
-    const lastName = rest.join(' ') || firstName
+    const email = String(formData.get('email') || '').trim()
     const subject = String(formData.get('subject') || '').trim()
     const rawMessage = String(formData.get('message') || '').trim()
+
+    const clientErrors = {}
+    if (!fullName || fullName.length < 2) {
+      clientErrors.name = 'Por favor ingresá tu nombre.'
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      clientErrors.email = 'Por favor ingresá un correo electrónico válido.'
+    }
+    if (!subject) {
+      clientErrors.subject = 'Por favor seleccioná un tema.'
+    }
+    if (!rawMessage || rawMessage.length < 5) {
+      clientErrors.message = 'Por favor escribinos un mensaje (mín. 5 caracteres).'
+    }
+
+    if (Object.keys(clientErrors).length > 0 || !form.checkValidity()) {
+      setFieldErrors(clientErrors)
+      return
+    }
+
+    const [firstName, ...rest] = fullName.split(/\s+/)
+    const lastName = rest.join(' ') || firstName
 
     submittingRef.current = true
     setSubmitting(true)
@@ -45,7 +65,7 @@ export default function ContactPage() {
         body: JSON.stringify({
           firstName,
           lastName,
-          email: String(formData.get('email') || '').trim(),
+          email,
           message: subject ? `[${subject}] ${rawMessage}` : rawMessage,
         }),
       })
@@ -66,7 +86,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="contact-page">
+    <main id="main-content" tabIndex={-1} className="contact-page">
       <header className="contact-heading">
         <p className="catalog-eyebrow">L&amp;D™ / CONTACTO</p>
         <h1 className="font-wide-left textured-black">HABLEMOS</h1>
@@ -96,14 +116,18 @@ export default function ContactPage() {
               </label>
               <input
                 className={`form-control${fieldErrors.name ? ' is-invalid' : ''}`}
+                type="text"
                 id="contactName"
                 name="name"
+                autoComplete="name"
                 required
                 minLength={2}
                 disabled={submitting}
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? 'contactNameError' : undefined}
                 onChange={() => clearFieldError('name')}
               />
-              <div className="invalid-feedback">
+              <div id="contactNameError" className="invalid-feedback">
                 {fieldErrors.name || 'Por favor ingresá tu nombre.'}
               </div>
             </div>
@@ -116,11 +140,14 @@ export default function ContactPage() {
                 type="email"
                 id="contactEmail"
                 name="email"
+                autoComplete="email"
                 required
                 disabled={submitting}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'contactEmailError' : undefined}
                 onChange={() => clearFieldError('email')}
               />
-              <div className="invalid-feedback">
+              <div id="contactEmailError" className="invalid-feedback">
                 {fieldErrors.email || 'Por favor ingresá un correo electrónico válido.'}
               </div>
             </div>
@@ -129,12 +156,15 @@ export default function ContactPage() {
                 ASUNTO
               </label>
               <select
-                className="form-select"
+                className={`form-select${fieldErrors.subject ? ' is-invalid' : ''}`}
                 id="contactSubject"
                 name="subject"
                 defaultValue=""
                 required
                 disabled={submitting}
+                aria-invalid={Boolean(fieldErrors.subject)}
+                aria-describedby={fieldErrors.subject ? 'contactSubjectError' : undefined}
+                onChange={() => clearFieldError('subject')}
               >
                 <option value="" disabled>
                   SELECCIONÁ UN TEMA
@@ -144,7 +174,9 @@ export default function ContactPage() {
                 <option>Prensa y colaboraciones</option>
                 <option>Otro</option>
               </select>
-              <div className="invalid-feedback">Por favor seleccioná un tema.</div>
+              <div id="contactSubjectError" className="invalid-feedback">
+                {fieldErrors.subject || 'Por favor seleccioná un tema.'}
+              </div>
             </div>
             <div className="col-12">
               <label className="form-label" htmlFor="contactMessage">
@@ -159,9 +191,11 @@ export default function ContactPage() {
                 maxLength={800}
                 required
                 disabled={submitting}
+                aria-invalid={Boolean(fieldErrors.message)}
+                aria-describedby={fieldErrors.message ? 'contactMessageError' : undefined}
                 onChange={() => clearFieldError('message')}
               />
-              <div className="invalid-feedback">
+              <div id="contactMessageError" className="invalid-feedback">
                 {fieldErrors.message || 'Por favor escribinos un mensaje (mín. 5 caracteres).'}
               </div>
             </div>

@@ -14,6 +14,9 @@ export default function HeroSection() {
   }, [])
 
   useEffect(() => {
+    const mediaQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (mediaQuery?.matches) return undefined
+
     const interval = window.setInterval(() => {
       setWordIndex((prev) => (prev + 1) % FLOATING_WORDS.length)
     }, 2400)
@@ -23,10 +26,10 @@ export default function HeroSection() {
   return (
     <section id="hero" className="hero-section halftone-overlay">
       <div className="hanging-sneaker hanging-sneaker-left" aria-hidden="true">
-        <img src={heroImage} alt="Zapatillas colgantes L&D" />
+        <img src={heroImage} alt="" />
       </div>
       <div className="hanging-sneaker hanging-sneaker-right" aria-hidden="true">
-        <img src={heroImage} alt="Zapatillas colgantes L&D" />
+        <img src={heroImage} alt="" />
       </div>
 
       <div className="hero-center">
@@ -43,7 +46,7 @@ export default function HeroSection() {
             </span>
           </div>
           <div className="hero-line-3-wrap">
-            <svg className="hero-crown" viewBox="0 0 64 42" fill="none" stroke="currentColor">
+            <svg className="hero-crown" viewBox="0 0 64 42" fill="none" stroke="currentColor" aria-hidden="true">
               <path d="M8 34L6 12L22 24L32 7L42 24L58 12L54 34H8Z" />
               <path d="M7 36H55" />
             </svg>
@@ -54,15 +57,15 @@ export default function HeroSection() {
 
         <a href="#featured" className={`shop-now-cta${introAnimation ? ' burst-intro' : ''}`}>
           <span className="shop-now-row">
-            <svg className="burst-rays left" viewBox="0 0 26 32" fill="none" stroke="currentColor">
+            <svg className="burst-rays left" viewBox="0 0 26 32" fill="none" stroke="currentColor" aria-hidden="true">
               <path d="M20 6L6 2M18 16H3M20 26L7 30" />
             </svg>
             <span className="shop-now-text">COMPRAR AHORA</span>
-            <svg className="burst-rays right" viewBox="0 0 26 32" fill="none" stroke="currentColor">
+            <svg className="burst-rays right" viewBox="0 0 26 32" fill="none" stroke="currentColor" aria-hidden="true">
               <path d="M20 6L6 2M18 16H3M20 26L7 30" />
             </svg>
           </span>
-          <svg className="yellow-underline-svg" viewBox="0 0 210 18" fill="none">
+          <svg className="yellow-underline-svg" viewBox="0 0 210 18" fill="none" aria-hidden="true">
             <path
               className="yellow-underline-path"
               d="M6 12C68 8 134 6 196 5"
@@ -76,15 +79,16 @@ export default function HeroSection() {
       </div>
 
       <div className="hero-bottom">
-        <span>©2026</span>
-
         <p className="hero-mission">
           CREAMOS LOOKS ÚNICOS QUE FUSIONAN MATERIALES NATURALES CON DISEÑO AUDAZ, PRIORIZANDO LA PRODUCCIÓN LOCAL PARA REDUCIR EL IMPACTO AMBIENTAL.
         </p>
-        <div className="hero-socials">
-          <a href="#contact">FB</a>
-          <a href="#contact">X</a>
-          <a href="#contact">IG</a>
+        <div className="hero-bottom-bar">
+          <span>©2026</span>
+          <div className="hero-socials">
+            <a href="#contact" aria-label="Facebook de L&D">FB</a>
+            <a href="#contact" aria-label="X (Twitter) de L&D">X</a>
+            <a href="#contact" aria-label="Instagram de L&D">IG</a>
+          </div>
         </div>
       </div>
     </section>

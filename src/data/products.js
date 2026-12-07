@@ -300,16 +300,19 @@ export const lookbookSlides = [
     image: limitedModel,
     line1: 'SOLO 50 PRENDAS',
     line2: 'PARA ESTE DROP',
+    objectPosition: 'center 20%',
   },
   {
     image: skateOllie,
     line1: 'HECHO PARA EL ASFALTO',
     line2: 'CERO COMPROMISOS',
+    objectPosition: '55% center',
   },
   {
     image: topdownSneakers,
     line1: 'SERIE NUMERADA',
     line2: 'PRODUCCIÓN LOCAL',
+    objectPosition: 'center 85%',
   },
 ]
 

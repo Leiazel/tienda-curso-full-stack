@@ -78,9 +78,6 @@ export default function FeaturedSection({
               ) : (
                 <h2 className="font-wide-left textured-black featured-title">{title}</h2>
               )}
-              <span className="featured-arrow" aria-hidden="true">
-                →
-              </span>
             </div>
             <p className="editorial-caption featured-caption">{caption}</p>
           </div>

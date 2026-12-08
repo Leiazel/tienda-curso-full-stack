@@ -82,12 +82,15 @@ export default function ProductCard({ product, onQuickView, onAddToCart, extra =
           {colors.length > 1 && (
             <span className="product-swatches">
               {colors.map((c) => (
-                <span
+                <svg
                   key={c.color}
                   className="swatch-dot"
-                  title={c.color}
-                  style={{ background: c.colorHex }}
-                />
+                  viewBox="0 0 12 12"
+                  aria-hidden="true"
+                >
+                  <title>{c.color}</title>
+                  <circle cx="6" cy="6" r="6" fill={c.colorHex || '#111111'} />
+                </svg>
               ))}
               <span className="swatch-count">{colors.length} COLORES</span>
             </span>

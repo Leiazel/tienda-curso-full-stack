@@ -59,7 +59,7 @@ export default function LookbookSection({ slides = defaultSlides, showTape = tru
               <img
                 src={slide.image}
                 alt={`${slide.line1} — ${slide.line2}`}
-                style={slide.objectPosition ? { objectPosition: slide.objectPosition } : undefined}
+                className={slide.positionClass || undefined}
               />
               <div className="limited-overlay-wrap">
                 <span className="limited-tag">LIMITADO</span>
@@ -83,7 +83,7 @@ export default function LookbookSection({ slides = defaultSlides, showTape = tru
             CREANDO NARRATIVAS ÚNICAS MEDIANTE LANZAMIENTOS DE EDICIÓN LIMITADA
           </p>
           <a href="#catalog" className="buy-shoes-cta">
-            <span className="buy-shoes-text">COMPRAR CALZADO</span>
+            <span className="buy-shoes-text">COMPRAR</span>
             <svg className="yellow-underline-svg" viewBox="0 0 210 18" fill="none" aria-hidden="true">
               <path
                 className="yellow-underline-path"

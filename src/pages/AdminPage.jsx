@@ -512,12 +512,12 @@ export default function AdminPage({
                       return (
                         <div className="admin-bar-row" key={day.date}>
                           <span className="admin-bar-date">{day.date}</span>
-                          <div className="admin-bar-track">
-                            <div
-                              className={`admin-bar-fill ${idx % 2 === 0 ? 'bar-pink' : 'bar-blue'}`}
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
+                          <progress
+                            className={`admin-bar-progress ${idx % 2 === 0 ? 'bar-pink' : 'bar-blue'}`}
+                            value={pct}
+                            max={100}
+                            aria-label={`Ingresos del ${day.date}: ${formatPrice(day.revenue)}`}
+                          />
                           <span className="admin-bar-meta">
                             <strong>{formatPrice(day.revenue)}</strong> ({day.orders})
                           </span>
@@ -592,12 +592,12 @@ export default function AdminPage({
                           <div className="admin-rank-info">
                             <strong>{item.productName}</strong>
                             <span>{item.unitsSold} UNID. VENDIDAS</span>
-                            <div className="admin-rank-bar-track">
-                              <div
-                                className={`admin-rank-bar-fill ${idx % 2 === 0 ? 'bar-pink' : 'bar-blue'}`}
-                                style={{ width: `${sharePct}%` }}
-                              />
-                            </div>
+                            <progress
+                              className={`admin-rank-progress ${idx % 2 === 0 ? 'bar-pink' : 'bar-blue'}`}
+                              value={sharePct}
+                              max={100}
+                              aria-label={`Participación de ${item.productName}: ${sharePct}%`}
+                            />
                           </div>
                           <strong className="admin-rank-rev">{formatPrice(item.revenue)}</strong>
                         </div>

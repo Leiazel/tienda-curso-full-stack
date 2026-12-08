@@ -100,8 +100,8 @@ export default function ContactPage() {
           <p>
             Nuestro equipo está acá para ayudarte con talles, materiales, estado de pedidos y cualquier consulta.
           </p>
-          <a href="mailto:hola@ld.example" className="contact-email">
-            HOLA@LD.EXAMPLE
+          <a href="mailto:contacto@ldstore.com" className="contact-email">
+            CONTACTO@LDSTORE.COM
           </a>
         </div>
         <form

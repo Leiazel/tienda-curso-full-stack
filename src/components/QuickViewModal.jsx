@@ -175,7 +175,9 @@ export default function QuickViewModal({ product, onClose, onAddToCart }) {
                     className={`color-pill${selectedColor === c.color ? ' active' : ''}`}
                     onClick={() => handleSelectColor(c.color)}
                   >
-                    <span className="color-pill-dot" style={{ background: c.colorHex }} />
+                    <svg className="color-pill-dot" viewBox="0 0 12 12" aria-hidden="true">
+                      <circle cx="6" cy="6" r="6" fill={c.colorHex || '#111111'} />
+                    </svg>
                     <span>{c.color}</span>
                   </button>
                 ))}

@@ -7,18 +7,19 @@
     }
 
     .catalog-header {
-      padding-top: clamp(52px, 8vw, 112px);
-      padding-bottom: clamp(36px, 6vw, 72px);
+      padding-top: clamp(2.75rem, 6.5vw, 5.5rem);
+      padding-bottom: clamp(2rem, 5vw, 3.75rem);
       border-bottom: 1px solid rgba(17, 17, 17, 0.16);
     }
 
     .catalog-header h1 {
-      font-size: clamp(44px, 8vw, 108px);
-      margin: 12px 0 22px;
+      font-size: clamp(2rem, 6.2vw, 4.75rem);
+      line-height: 1.04;
+      margin: 0.75rem 0 1.25rem;
     }
 
     .catalog-eyebrow {
-      font-size: 10px;
+      font-size: 0.6875rem;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -27,8 +28,8 @@
     }
 
     .catalog-header .editorial-caption {
-      max-width: 360px;
-      margin-bottom: 24px;
+      max-width: 24rem;
+      margin-bottom: 1.5rem;
     }
 
     .catalog-filters .badge {
@@ -40,26 +41,28 @@
     }
 
     .catalog-products {
-      padding-top: 38px;
+      padding-top: 2.25rem;
     }
 
     .catalog-section-heading {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 20px;
-      padding-bottom: 18px;
-      margin-bottom: 28px;
+      gap: 0.75rem 1.25rem;
+      padding-bottom: 1.125rem;
+      margin-bottom: 1.75rem;
       border-bottom: 1px solid rgba(17, 17, 17, 0.16);
     }
 
     .catalog-section-heading h2 {
-      font-size: clamp(26px, 4vw, 44px);
+      font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+      line-height: 1.06;
       margin: 0;
     }
 
     .catalog-section-heading > span {
-      font-size: 10px;
+      font-size: 0.6875rem;
       font-weight: 600;
       letter-spacing: 0.06em;
       white-space: nowrap;

@@ -336,7 +336,8 @@ export default function CheckoutModal({
             )}
 
             <form className="brutal-modal-form" noValidate onSubmit={handleSubmit}>
-              <fieldset disabled={submitting} className="row g-3 border-0 p-0 m-0">
+              <fieldset disabled={submitting} className="border-0 p-0 m-0">
+                <div className="row g-3">
                 <div className="col-md-6">
                   <label className="form-label" htmlFor="checkoutName">NOMBRE COMPLETO *</label>
                   <input
@@ -498,10 +499,11 @@ export default function CheckoutModal({
                     </div>
                   )}
                 </div>
-                <div className="col-12">
-                  <button type="submit" className="btn btn-dark modal-add-button" disabled={submitting}>
-                    {submitting ? 'PROCESANDO PEDIDO...' : 'CONFIRMAR PEDIDO →'}
-                  </button>
+                  <div className="col-12">
+                    <button type="submit" className="btn btn-dark modal-add-button" disabled={submitting}>
+                      {submitting ? 'PROCESANDO PEDIDO...' : 'CONFIRMAR PEDIDO →'}
+                    </button>
+                  </div>
                 </div>
               </fieldset>
             </form>

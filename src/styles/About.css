@@ -1,23 +1,20 @@
 .about-heading h1 {
-      font-size: clamp(44px, 8vw, 108px);
-      margin: 12px 0 22px;
-    }
+  font-size: clamp(2rem, 6.2vw, 4.75rem);
+  line-height: 1.04;
+  max-width: 56rem;
+  margin: 0.75rem 0 1.25rem;
+}
 
-    .about-heading {
-      padding: clamp(44px, 7vw, 96px) max(16px, calc((100% - 1280px) / 2));
-      background: var(--bg-page);
-      color: var(--ink);
-      transition: background-color 0.35s ease, color 0.35s ease;
-    }
+.about-heading {
+  padding: clamp(2.5rem, 6vw, 5.5rem) max(1rem, calc((100% - 80rem) / 2));
+  background: var(--bg-page);
+  color: var(--ink);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
 
-    .about-heading h1 {
-      max-width: 900px;
-      margin-bottom: 18px;
-    }
-
-    .about-heading .editorial-caption {
-      max-width: 360px;
-    }
+.about-heading .editorial-caption {
+  max-width: 22.5rem;
+}
 .about-page {
   background: var(--bg-page);
   color: var(--ink);
@@ -25,49 +22,56 @@
 }
 
 .about-hero-split {
-  max-width: 1280px;
+  width: 100%;
+  max-width: 80rem;
   margin: 0 auto;
-  padding: clamp(44px, 6vw, 84px) clamp(16px, 3vw, 36px);
+  padding: clamp(2.25rem, 5.5vw, 5rem) clamp(1rem, 3vw, 2.25rem);
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: clamp(28px, 5vw, 64px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(1.75rem, 4.5vw, 4rem);
   align-items: center;
 }
 
+.about-hero-copy {
+  min-width: 0;
+}
+
 .about-hero-title {
-  font-size: clamp(42px, 6vw, 76px);
-  margin: 8px 0 22px;
+  font-size: clamp(2rem, 5.2vw, 4.25rem);
+  line-height: 1.04;
+  margin: 0.5rem 0 1.25rem;
 }
 
 .about-manifesto-lead {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.55;
   max-width: 54ch;
-  margin-bottom: 14px;
+  margin-bottom: 0.875rem;
   color: var(--ink);
 }
 
 .about-manifesto-body {
-  font-size: 14px;
+  font-size: 0.9375rem;
   line-height: 1.65;
   max-width: 56ch;
   color: var(--ink-muted);
-  margin-bottom: 28px;
+  margin-bottom: 1.75rem;
 }
 
 .about-cta-btn {
   border-radius: 0;
-  padding: 13px 26px;
+  padding: 0.8125rem 1.625rem;
   font-family: 'Archivo Black', sans-serif;
-  font-size: 11px;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .about-hero-media {
   position: relative;
+  width: 100%;
   border: 2px solid var(--ink);
   overflow: hidden;
   background: #14151a;
@@ -82,41 +86,39 @@
 
 .about-media-stamp {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 0.5rem 0.75rem;
+  padding: 0.625rem 0.875rem;
   background: #0b0b0c;
   color: #ffffff;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.about-pillars-section {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: clamp(32px, 5vw, 64px) clamp(16px, 3vw, 36px);
-}
-
+.about-pillars-section,
 .about-process-section {
-  max-width: 1280px;
+  width: 100%;
+  max-width: 80rem;
   margin: 0 auto;
-  padding: clamp(32px, 5vw, 64px) clamp(16px, 3vw, 36px);
+  padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 3vw, 2.25rem);
 }
 
 .about-section-head {
-  margin-bottom: 28px;
+  margin-bottom: 1.75rem;
 }
 
 .about-section-head h2 {
-  font-size: clamp(26px, 3.6vw, 44px);
-  margin-bottom: 10px;
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+  line-height: 1.08;
+  margin-bottom: 0.625rem;
 }
 
 .about-section-sub {
   color: var(--ink-muted);
-  font-size: 14px;
+  font-size: 0.9375rem;
   max-width: 56ch;
   margin: 0;
 }
@@ -124,45 +126,45 @@
 .about-pillars-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 1.25rem;
 }
 
 .about-pillar-card {
   border: 2px solid var(--ink);
-  padding: 24px;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 0.875rem;
   background: var(--bg-page);
 }
 
 .about-pillar-code {
   font-family: 'Archivo Black', sans-serif;
-  font-size: 11px;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   color: var(--pink-ink);
 }
 
 .about-pillar-card h3 {
   font-family: 'Archivo Black', sans-serif;
-  font-size: 18px;
-  line-height: 1.15;
+  font-size: 1.125rem;
+  line-height: 1.2;
   margin: 0;
   text-transform: uppercase;
 }
 
 .about-pillar-card p {
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-muted);
   margin: 0;
 }
 
 .about-pillar-spec {
-  padding-top: 12px;
+  padding-top: 0.75rem;
   border-top: 1px solid rgba(17, 17, 17, 0.2);
-  font-size: 10px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -177,7 +179,7 @@
 }
 
 .about-process-item {
-  padding: 26px 22px;
+  padding: 1.625rem 1.375rem;
   border-right: 1px solid rgba(17, 17, 17, 0.22);
 }
 
@@ -187,20 +189,21 @@
 
 .about-process-num {
   display: inline-block;
-  font-size: 36px;
+  font-size: clamp(1.875rem, 3vw, 2.25rem);
   color: var(--pink-ink);
-  margin-bottom: 10px;
+  margin-bottom: 0.625rem;
 }
 
 .about-process-item h3 {
   font-family: 'Archivo Black', sans-serif;
-  font-size: 15px;
-  margin-bottom: 8px;
+  font-size: 1rem;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
   text-transform: uppercase;
 }
 
 .about-process-item p {
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-muted);
   margin: 0;
@@ -274,35 +277,17 @@ body.urban-mode .about-process-strip {
   }
 }
 @media (max-width: 768px) {
-
-  .about-heading h1 {
-    font-size: clamp(30px, 9.5vw, 48px);
-    margin: 8px 0 12px;
-  }
-}
-@media (max-width: 768px) {
-
+  .about-heading h1,
   .about-hero-title {
-    font-size: clamp(30px, 9.5vw, 48px);
-    margin: 8px 0 12px;
+    font-size: clamp(1.875rem, 9vw, 3rem);
+    margin: 0.5rem 0 0.75rem;
   }
-}
-@media (max-width: 768px) {
-  .about-hero-split {
-    padding-top: 28px;
-    padding-bottom: 24px;
-  }
-}
-@media (max-width: 768px) {
-  .about-pillars-section {
-    padding-top: 28px;
-    padding-bottom: 24px;
-  }
-}
-@media (max-width: 768px) {
+
+  .about-hero-split,
+  .about-pillars-section,
   .about-process-section {
-    padding-top: 28px;
-    padding-bottom: 24px;
+    padding-top: 1.75rem;
+    padding-bottom: 1.5rem;
   }
 }
 

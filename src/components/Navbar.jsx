@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import useFocusTrap from '../hooks/useFocusTrap.js'
 import PromoBar from './PromoBar.jsx'
 
 const desktopLinks = [
@@ -25,6 +26,9 @@ export default function Navbar({
   onNavigate,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const drawerRef = useRef(null)
+
+  useFocusTrap(drawerRef, mobileMenuOpen)
   const isAdmin = currentUser?.role === 'admin'
   const authLabel = currentUser ? (currentUser.firstName || 'CUENTA').toUpperCase() : 'INGRESAR'
   const navDesktopLinks = isAdmin
@@ -105,7 +109,12 @@ export default function Navbar({
           </a>
 
           <div className="nav-right">
-            <button type="button" className="nav-urban-btn" onClick={onToggleUrbanMode}>
+            <button
+              type="button"
+              className="nav-urban-btn"
+              onClick={onToggleUrbanMode}
+              aria-pressed={urbanMode}
+            >
               <span className="urban-active-dot" aria-hidden="true" />
               <span className="nav-urban-full">{urbanMode ? 'MODO URBANO: ON' : 'MODO URBANO'}</span>
               <span className="nav-urban-short">{urbanMode ? 'URBANO: ON' : 'URBANO'}</span>
@@ -142,12 +151,15 @@ export default function Navbar({
       />
 
       <aside
+        ref={drawerRef}
         id="mobileNavDrawer"
         className={`mobile-nav-drawer${mobileMenuOpen ? ' open' : ''}`}
         role="dialog"
         aria-modal={mobileMenuOpen ? 'true' : undefined}
         aria-label="Menú de navegación móvil"
         aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+        tabIndex={-1}
       >
         <div className="mobile-nav-header">
           <div className="mobile-nav-brand">

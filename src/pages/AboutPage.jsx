@@ -1,4 +1,5 @@
 import CautionTape from '../components/CautionTape.jsx'
+import '../styles/About.css'
 
 const MATERIAL_PILLARS = [
   {
@@ -44,7 +45,7 @@ const PROCESS_STEPS = [
 
 export default function AboutPage({ onNavigate }) {
   return (
-    <main className="about-page">
+    <main id="main-content" tabIndex={-1} className="about-page">
       <section className="about-hero-split">
         <div className="about-hero-copy">
           <p className="catalog-eyebrow">MANIFIESTO // BUENOS AIRES</p>

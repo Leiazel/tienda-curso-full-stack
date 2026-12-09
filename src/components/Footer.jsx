@@ -46,8 +46,8 @@ export default function Footer({ onNavigate }) {
 
   return (
     <footer id="footer" className="site-footer">
-      <div className="footer-inner">
-        <div>
+      <div className="footer-top-row">
+        <div className="footer-logo-col">
           <a
             href="#home"
             className="nav-logo-pill"
@@ -60,11 +60,8 @@ export default function Footer({ onNavigate }) {
           >
             L&amp;D<sup>™</sup>
           </a>
-          <h2 className="font-wide-left footer-brand-title">
-            ABRAZA LO QUE TE HACE <span>L&amp;D.</span>
-          </h2>
         </div>
-        <div>
+        <div className="footer-newsletter-col">
           <label className="footer-newsletter-label" htmlFor="newsletterEmail">
             SUSCRIBITE Y OBTENÉ 15% OFF EN TU PRIMERA COMPRA — CÓDIGO: FIRST15
           </label>
@@ -89,20 +86,16 @@ export default function Footer({ onNavigate }) {
           )}
         </div>
       </div>
+
+      <div className="footer-title-row">
+        <h2 className="font-wide-left footer-brand-title">
+          ELEGÍ <span>L&amp;D</span>
+        </h2>
+      </div>
+
       <div className="footer-bottom">
         <span>©2026 L&amp;D™ — CALZADO E INDUMENTARIA EN MATERIALES NATURALES</span>
         <nav className="footer-links" aria-label="Navegación de pie de página">
-          <a
-            href="#home"
-            onClick={(e) => {
-              if (onNavigate) {
-                e.preventDefault()
-                onNavigate('home')
-              }
-            }}
-          >
-            ARRIBA ↑
-          </a>
           <a
             href="#about"
             onClick={(e) => {

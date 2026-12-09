@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { products as fallbackProducts } from './data/products.js'
 import {
   apiRequest,
@@ -20,11 +20,26 @@ import Footer from './components/Footer.jsx'
 import MobileBottomNav from './components/MobileBottomNav.jsx'
 import Navbar from './components/Navbar.jsx'
 import QuickViewModal from './components/QuickViewModal.jsx'
-import AboutPage from './pages/AboutPage.jsx'
-import AdminPage from './pages/AdminPage.jsx'
-import CatalogPage from './pages/CatalogPage.jsx'
-import ContactPage from './pages/ContactPage.jsx'
 import HomePage from './pages/HomePage.jsx'
+
+const CatalogPage = lazy(() => import('./pages/CatalogPage.jsx'))
+const AboutPage = lazy(() => import('./pages/AboutPage.jsx'))
+const ContactPage = lazy(() => import('./pages/ContactPage.jsx'))
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'))
+
+const URBAN_MODE_STORAGE_KEY = 'ld_urban_mode_v1'
+
+function getInitialUrbanMode() {
+  if (typeof window === 'undefined') return false
+  try {
+    const saved = window.localStorage.getItem(URBAN_MODE_STORAGE_KEY)
+    if (saved === 'true' || saved === '1') return true
+    if (saved === 'false' || saved === '0') return false
+  } catch {
+    // Ignore storage read errors
+  }
+  return Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+}
 
 const pages = {
   home: HomePage,
@@ -32,6 +47,14 @@ const pages = {
   about: AboutPage,
   contact: ContactPage,
   admin: AdminPage,
+}
+
+const PAGE_TITLES = {
+  home: 'L&D™ — Elegí L&D',
+  catalog: 'Catálogo — L&D™',
+  about: 'Nosotros — L&D™',
+  contact: 'Contacto — L&D™',
+  admin: 'Panel Admin — L&D™',
 }
 
 export default function App({ page = 'home' }) {
@@ -53,7 +76,7 @@ export default function App({ page = 'home' }) {
   const [pendingClaimOrder, setPendingClaimOrder] = useState(null)
   const [isCheckoutOpen, setCheckoutOpen] = useState(false)
   const [quickViewProduct, setQuickViewProduct] = useState(null)
-  const [urbanMode, setUrbanMode] = useState(false)
+  const [urbanMode, setUrbanMode] = useState(getInitialUrbanMode)
   const [currentUser, setCurrentUser] = useState(null)
   const [googleClientId, setGoogleClientId] = useState(null)
   const [isOfflineCatalog, setIsOfflineCatalog] = useState(false)
@@ -163,6 +186,10 @@ export default function App({ page = 'home' }) {
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
+
+  useEffect(() => {
+    document.title = PAGE_TITLES[currentPage] || PAGE_TITLES.home
+  }, [currentPage])
 
   useEffect(() => {
     document.body.classList.toggle('urban-mode', urbanMode)
@@ -427,6 +454,9 @@ export default function App({ page = 'home' }) {
 
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Saltar al contenido principal
+      </a>
       <Navbar
         activePage={currentPage}
         cartCount={cartCount}
@@ -435,22 +465,44 @@ export default function App({ page = 'home' }) {
         onOpenAuth={() => setAuthOpen(true)}
         onOpenCart={() => setCartOpen(true)}
         onToggleUrbanMode={() => {
-          setUrbanMode((current) => !current)
-          showToast(urbanMode ? 'MODO CLARO EDITORIAL' : 'MODO NOCHE URBANO ACTIVADO')
+          setUrbanMode((current) => {
+            const next = !current
+            try {
+              window.localStorage.setItem(URBAN_MODE_STORAGE_KEY, String(next))
+            } catch {
+              // Ignore storage write errors
+            }
+            showToast(next ? 'MODO NOCHE URBANO ACTIVADO' : 'MODO CLARO EDITORIAL')
+            return next
+          })
         }}
         onNavigate={navigate}
       />
-      <Page
-        products={pageProducts}
-        isOffline={isOfflineCatalog}
-        currentUser={currentUser}
-        onAddToCart={addToCart}
-        onQuickView={setQuickViewProduct}
-        onCatalogChanged={loadProducts}
-        onOpenAuth={() => setAuthOpen(true)}
-        onToast={showToast}
-        onNavigate={navigate}
-      />
+      <Suspense
+        fallback={
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="page-suspense-fallback"
+            role="status"
+            aria-live="polite"
+          >
+            <span>CARGANDO SECCIÓN...</span>
+          </main>
+        }
+      >
+        <Page
+          products={pageProducts}
+          isOffline={isOfflineCatalog}
+          currentUser={currentUser}
+          onAddToCart={addToCart}
+          onQuickView={setQuickViewProduct}
+          onCatalogChanged={loadProducts}
+          onOpenAuth={() => setAuthOpen(true)}
+          onToast={showToast}
+          onNavigate={navigate}
+        />
+      </Suspense>
       <Footer onNavigate={navigate} />
       <MobileBottomNav
         activePage={currentPage}

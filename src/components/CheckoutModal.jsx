@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiRequest, extractFieldErrors, formatPrice } from '../api/client.js'
+import useFocusTrap from '../hooks/useFocusTrap.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -31,6 +32,9 @@ export default function CheckoutModal({
   const [paymentMethod, setPaymentMethod] = useState('mercadopago')
   const [copiedOrder, setCopiedOrder] = useState(false)
   const submittingRef = useRef(false)
+  const dialogRef = useRef(null)
+
+  useFocusTrap(dialogRef, isOpen)
 
   useEffect(() => {
     if (!isOpen) {
@@ -138,7 +142,14 @@ export default function CheckoutModal({
         if (event.target === event.currentTarget && !submitting) onClose()
       }}
     >
-      <section className="modal-card modal-card-single" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+      <section
+        ref={dialogRef}
+        className="modal-card modal-card-single"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="checkoutModalTitle"
+        tabIndex={-1}
+      >
         <button className="modal-close" type="button" onClick={onClose} disabled={submitting} aria-label="Cerrar checkout">
           ×
         </button>
@@ -325,22 +336,28 @@ export default function CheckoutModal({
             )}
 
             <form className="brutal-modal-form" noValidate onSubmit={handleSubmit}>
-              <fieldset disabled={submitting} className="row g-3 border-0 p-0 m-0">
+              <fieldset disabled={submitting} className="border-0 p-0 m-0">
+                <div className="row g-3">
                 <div className="col-md-6">
                   <label className="form-label" htmlFor="checkoutName">NOMBRE COMPLETO *</label>
                   <input
                     id="checkoutName"
                     name="customerName"
                     type="text"
+                    autoComplete="name"
                     className={`form-control${fieldErrors.customerName ? ' is-invalid' : ''}`}
                     required
                     minLength={2}
                     defaultValue={defaultName}
                     placeholder="Sofía Martínez"
+                    aria-invalid={Boolean(fieldErrors.customerName)}
+                    aria-describedby={fieldErrors.customerName ? 'checkoutNameError' : undefined}
                     onChange={() => clearFieldError('customerName')}
                   />
                   {fieldErrors.customerName && (
-                    <div className="invalid-feedback d-block">{fieldErrors.customerName}</div>
+                    <div id="checkoutNameError" className="invalid-feedback d-block">
+                      {fieldErrors.customerName}
+                    </div>
                   )}
                 </div>
                 <div className="col-md-6">
@@ -349,14 +366,19 @@ export default function CheckoutModal({
                     id="checkoutEmail"
                     name="customerEmail"
                     type="email"
+                    autoComplete="email"
                     className={`form-control${fieldErrors.customerEmail ? ' is-invalid' : ''}`}
                     required
                     defaultValue={currentUser?.email || ''}
                     placeholder="sofia@example.com"
+                    aria-invalid={Boolean(fieldErrors.customerEmail)}
+                    aria-describedby={fieldErrors.customerEmail ? 'checkoutEmailError' : undefined}
                     onChange={() => clearFieldError('customerEmail')}
                   />
                   {fieldErrors.customerEmail && (
-                    <div className="invalid-feedback d-block">{fieldErrors.customerEmail}</div>
+                    <div id="checkoutEmailError" className="invalid-feedback d-block">
+                      {fieldErrors.customerEmail}
+                    </div>
                   )}
                 </div>
                 <div className="col-md-6">
@@ -365,13 +387,18 @@ export default function CheckoutModal({
                     id="checkoutPhone"
                     name="customerPhone"
                     type="tel"
+                    autoComplete="tel"
                     className={`form-control${fieldErrors.customerPhone ? ' is-invalid' : ''}`}
                     defaultValue={currentUser?.phone || ''}
                     placeholder="+54 11 5555-1234"
+                    aria-invalid={Boolean(fieldErrors.customerPhone)}
+                    aria-describedby={fieldErrors.customerPhone ? 'checkoutPhoneError' : undefined}
                     onChange={() => clearFieldError('customerPhone')}
                   />
                   {fieldErrors.customerPhone && (
-                    <div className="invalid-feedback d-block">{fieldErrors.customerPhone}</div>
+                    <div id="checkoutPhoneError" className="invalid-feedback d-block">
+                      {fieldErrors.customerPhone}
+                    </div>
                   )}
                 </div>
                 <div className="col-md-6">
@@ -382,6 +409,12 @@ export default function CheckoutModal({
                     className={`form-select${fieldErrors.paymentMethod ? ' is-invalid' : ''}`}
                     required
                     value={paymentMethod}
+                    aria-invalid={Boolean(fieldErrors.paymentMethod)}
+                    aria-describedby={
+                      fieldErrors.paymentMethod
+                        ? 'checkoutPaymentHint checkoutPaymentError'
+                        : 'checkoutPaymentHint'
+                    }
                     onChange={(event) => {
                       setPaymentMethod(event.target.value)
                       clearFieldError('paymentMethod')
@@ -392,11 +425,13 @@ export default function CheckoutModal({
                     <option value="transfer">Transferencia bancaria</option>
                     <option value="cash">Efectivo</option>
                   </select>
-                  <p className="payment-method-hint" role="note">
+                  <p id="checkoutPaymentHint" className="payment-method-hint" role="note">
                     {PAYMENT_INSTRUCTIONS[paymentMethod]}
                   </p>
                   {fieldErrors.paymentMethod && (
-                    <div className="invalid-feedback d-block">{fieldErrors.paymentMethod}</div>
+                    <div id="checkoutPaymentError" className="invalid-feedback d-block">
+                      {fieldErrors.paymentMethod}
+                    </div>
                   )}
                 </div>
                 <div className="col-12">
@@ -405,14 +440,21 @@ export default function CheckoutModal({
                     id="checkoutAddress"
                     name="shippingAddress"
                     type="text"
+                    autoComplete="street-address"
                     className={`form-control${fieldErrors.shippingAddress ? ' is-invalid' : ''}`}
                     required
                     minLength={4}
                     placeholder="Av. Corrientes 1234"
+                    aria-invalid={Boolean(fieldErrors.shippingAddress)}
+                    aria-describedby={
+                      fieldErrors.shippingAddress ? 'checkoutAddressError' : undefined
+                    }
                     onChange={() => clearFieldError('shippingAddress')}
                   />
                   {fieldErrors.shippingAddress && (
-                    <div className="invalid-feedback d-block">{fieldErrors.shippingAddress}</div>
+                    <div id="checkoutAddressError" className="invalid-feedback d-block">
+                      {fieldErrors.shippingAddress}
+                    </div>
                   )}
                 </div>
                 <div className="col-md-7">
@@ -421,14 +463,19 @@ export default function CheckoutModal({
                     id="checkoutCity"
                     name="shippingCity"
                     type="text"
+                    autoComplete="address-level2"
                     className={`form-control${fieldErrors.shippingCity ? ' is-invalid' : ''}`}
                     required
                     minLength={2}
                     placeholder="Buenos Aires"
+                    aria-invalid={Boolean(fieldErrors.shippingCity)}
+                    aria-describedby={fieldErrors.shippingCity ? 'checkoutCityError' : undefined}
                     onChange={() => clearFieldError('shippingCity')}
                   />
                   {fieldErrors.shippingCity && (
-                    <div className="invalid-feedback d-block">{fieldErrors.shippingCity}</div>
+                    <div id="checkoutCityError" className="invalid-feedback d-block">
+                      {fieldErrors.shippingCity}
+                    </div>
                   )}
                 </div>
                 <div className="col-md-5">
@@ -437,18 +484,26 @@ export default function CheckoutModal({
                     id="checkoutPostalCode"
                     name="shippingPostalCode"
                     type="text"
+                    autoComplete="postal-code"
                     className={`form-control${fieldErrors.shippingPostalCode ? ' is-invalid' : ''}`}
                     placeholder="1043"
+                    aria-invalid={Boolean(fieldErrors.shippingPostalCode)}
+                    aria-describedby={
+                      fieldErrors.shippingPostalCode ? 'checkoutPostalCodeError' : undefined
+                    }
                     onChange={() => clearFieldError('shippingPostalCode')}
                   />
                   {fieldErrors.shippingPostalCode && (
-                    <div className="invalid-feedback d-block">{fieldErrors.shippingPostalCode}</div>
+                    <div id="checkoutPostalCodeError" className="invalid-feedback d-block">
+                      {fieldErrors.shippingPostalCode}
+                    </div>
                   )}
                 </div>
-                <div className="col-12">
-                  <button type="submit" className="btn btn-dark modal-add-button" disabled={submitting}>
-                    {submitting ? 'PROCESANDO PEDIDO...' : 'CONFIRMAR PEDIDO →'}
-                  </button>
+                  <div className="col-12">
+                    <button type="submit" className="btn btn-dark modal-add-button" disabled={submitting}>
+                      {submitting ? 'PROCESANDO PEDIDO...' : 'CONFIRMAR PEDIDO →'}
+                    </button>
+                  </div>
                 </div>
               </fieldset>
             </form>

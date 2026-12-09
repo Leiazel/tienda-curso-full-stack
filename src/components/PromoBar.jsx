@@ -9,11 +9,11 @@ const PromoMessage = ({ message }) => (
 
 export default function PromoBar({
   message = 'SUSCRIBITE Y OBTENÉ 15% OFF EN TU PRIMERA COMPRA',
-  ariaLabel = 'Banner promocional',
 }) {
   return (
-    <div className="promo-bar" aria-label={ariaLabel}>
-      <div className="marquee-track">
+    <div className="promo-bar">
+      <span className="visually-hidden">{message}</span>
+      <div className="marquee-track" aria-hidden="true">
         <div className="promo-group">
           {Array.from({ length: 4 }, (_, index) => (
             <PromoMessage key={index} message={message} />

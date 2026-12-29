@@ -2,6 +2,10 @@
 
 Aplicación web **Full Stack** unificada de comercio electrónico orientada a indumentaria urbana, calzado y accesorios, desarrollada como Trabajo Final Integrador del **Curso de Desarrollo Full Stack — Fundación CILSA**.
 
+> **Nota:** proyecto académico sin fines comerciales. L&D™, sus productos y precios son ficticios y no están a la venta. Las fotos de personas son solo ilustrativas: no implican vínculo, patrocinio ni respaldo de quienes aparecen.
+
+📄 **Documentación del proyecto:** consultá el alcance completo, la arquitectura, la división de roles, el cronograma y la trazabilidad de Pull Requests en [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md).
+
 ## Equipo
 
 - **Fernández, Damián Ezequiel** ([@Leiazel](https://github.com/Leiazel)) — Backend (Node.js / Express 5), API REST, Panel Admin, tests automatizados y diseño conjunto de Base de Datos (MySQL).
@@ -14,7 +18,7 @@ Aplicación web **Full Stack** unificada de comercio electrónico orientada a in
 | **Frontend** | React 19, Vite 6, Bootstrap 5, CSS3 (diseño editorial brutalista, Modo Claro/Urbano y navegación mobile en 3 capas) |
 | **Backend** | Node.js (ESM), Express 5, Helmet (con COOP `same-origin-allow-popups`), CORS, bcryptjs, JWT |
 | **Base de Datos** | MySQL 8.0 (9 tablas relacionales + seed), Docker Compose + phpMyAdmin |
-| **Testing** | `node --test` (36 tests en 6 suites: API, auth, órdenes, reclamo de orden, productos y validación SQL) |
+| **Testing** | `node --test` (30 casos de prueba en 6 suites: API, auth, órdenes, reclamo de orden, productos y validación SQL) |
 
 ## Estructura del Repositorio
 
@@ -25,9 +29,10 @@ tienda-curso-full-stack/
 │   ├── components/          # Navbar, MobileBottomNav, Footer, CartDrawer, QuickViewModal, CheckoutModal, AuthModal, etc.
 │   ├── data/                # Catálogo fallback local (14 productos) y slides editoriales
 │   ├── pages/               # HomePage, AboutPage, CatalogPage, ContactPage, AdminPage
-│   └── styles/              # Hoja de estilos principal (dich.css) con soporte Modo Urbano y responsive mobile
+│   └── styles/              # Hojas de estilo (dich.css + CSS modularizado por vista) con soporte Modo Urbano y responsive mobile
 ├── server/                  # Backend Express 5 modular (routes, controllers, services, middlewares, config, db)
 ├── database/                # schema.sql (9 tablas) y seed.sql (14 productos, variantes, cupones y usuarios)
+├── docs/                    # Documentación del proyecto, cronograma y trazabilidad de PRs (DOCUMENTACION.md)
 ├── public/images/products/  # Imágenes locales propias de los 14 productos
 ├── images/dich/             # Assets editoriales (hero, lookbook y drop De Paul)
 ├── fonts/                   # Tipografías locales autoalojadas (Archivo Black, Anton, Inter, etc.)

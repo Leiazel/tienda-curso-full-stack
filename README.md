@@ -1,10 +1,29 @@
 # L&D™ Streetwear & Footwear
 
+[![CI](https://github.com/Leiazel/tienda-curso-full-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/Leiazel/tienda-curso-full-stack/actions/workflows/ci.yml)
+
 Aplicación web **Full Stack** unificada de comercio electrónico orientada a indumentaria urbana, calzado y accesorios, desarrollada como Trabajo Final Integrador del **Curso de Desarrollo Full Stack — Fundación CILSA**.
 
 > **Nota:** proyecto académico sin fines comerciales. L&D™, sus productos y precios son ficticios y no están a la venta. Las fotos de personas son solo ilustrativas: no implican vínculo, patrocinio ni respaldo de quienes aparecen.
 
 📄 **Documentación del proyecto:** consultá el alcance completo, la arquitectura, la división de roles, el cronograma y la trazabilidad de Pull Requests en [`docs/DOCUMENTACION.md`](docs/DOCUMENTACION.md).
+
+## Vista Previa
+
+| Inicio (Modo Claro) | Inicio (Modo Urbano + Destacados) |
+| :---: | :---: |
+| ![Inicio Modo Claro](docs/screenshots/home-claro.png) | ![Inicio Modo Urbano](docs/screenshots/home-urbano.png) |
+
+| Vista Rápida y Stock por Talle | Panel Administrador en Vivo (MySQL) |
+| :---: | :---: |
+| ![QuickView Sneakers](docs/screenshots/quickview-sneakers.png) | ![Panel Administrador](docs/screenshots/panel-admin-metricas.png) |
+
+<details>
+<summary>📱 Ver captura de experiencia Mobile responsive en 3 capas</summary>
+<p align="center">
+  <img src="docs/screenshots/vista-mobile.png" alt="Vista mobile responsive L&D" width="280" />
+</p>
+</details>
 
 ## Equipo
 
@@ -32,12 +51,12 @@ tienda-curso-full-stack/
 │   └── styles/              # Hojas de estilo (dich.css + CSS modularizado por vista) con soporte Modo Urbano y responsive mobile
 ├── server/                  # Backend Express 5 modular (routes, controllers, services, middlewares, config, db)
 ├── database/                # schema.sql (9 tablas) y seed.sql (14 productos, variantes, cupones y usuarios)
-├── docs/                    # Documentación del proyecto, cronograma y trazabilidad de PRs (DOCUMENTACION.md)
+├── docs/                    # Documentación del proyecto, capturas y trazabilidad de PRs
 ├── public/images/products/  # Imágenes locales propias de los 14 productos
 ├── images/dich/             # Assets editoriales (hero, lookbook y drop De Paul)
 ├── fonts/                   # Tipografías locales autoalojadas (Archivo Black, Anton, Inter, etc.)
 ├── tests/                   # Tests automatizados con node --test y validación sintáctica de SQL
-├── docker-compose.yml       # Servicios MySQL 8.0 (:3306) + phpMyAdmin (:8080)
+├── docker-compose.yml       # Servicios MySQL 8.0 (:3306) + phpMyAdmin (:8081)
 └── vite.config.js           # Configuración Vite con proxy /api hacia http://localhost:3000
 ```
 
@@ -78,7 +97,7 @@ docker compose up -d
 npm run db:setup
 ```
 
-Esto deja disponible **MySQL 8.0** en `:3306` y **phpMyAdmin** en `http://localhost:8080`. *(También podés usar una instancia local de MySQL 8.0 ajustando las variables `DB_*` en `.env`).*
+Esto deja disponible **MySQL 8.0** en `:3306` y **phpMyAdmin** en `http://localhost:8081`. *(También podés usar una instancia local de MySQL 8.0 ajustando las variables `DB_*` en `.env`).*
 
 ### 3. Ejecutar en desarrollo (2 terminales)
 
